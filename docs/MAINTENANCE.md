@@ -59,7 +59,9 @@
 
 ## 发布
 
-本地 `D:\反重力汉化` 只保留当前客户端版本最近一次验证通过的手动安装 ZIP。确认发布包的 SHA-256 后，清理本项目的本地旧安装包和临时 ZIP 副本。同版本客户端原版备份按版本适配规则保存。
+本地 `D:\反重力汉化` 只留一份已验证的离线 ZIP。当前客户端的新包通过安装、还原及本机界面验证后，再用它替换旧包。若本次发布到 GitHub，先从公开发行页回下载附件，确认 ZIP 的 SHA-256 与本地最终包及 `SHA256SUMS.txt` 一致，并核对包内 `runtime/manifest.json` 的 `clientVersion` 和 `sourceCommit` 分别对应目标客户端和发行标签指向的提交。
+
+清理前逐项核对绝对路径和用途。将已替换的本地旧 ZIP、本次构建和回下载产生的安装包副本、临时解包目录移入 Windows 回收站。保留工作区内的最终 ZIP，以及客户端安装目录中用于还原的 `app.asar.bak` 和 `app.asar.bak.json`。清理后核对剩余 ZIP 的数量和哈希。若回收失败，列出尚待清理的确切路径，并为每项给出使用完整路径和 `-LiteralPath` 的 PowerShell 命令，交由用户手动执行。
 
 GitHub 按 Antigravity 客户端版本各保留最后一份已验证的适配包。发布标题写明主要适配的 Antigravity 版本，正文记录兼容验证、改动和限制。通过 `scripts/build-offline-release.ps1 -OutputDirectory <隔离目录> -NpmCli <npm-cli.js 路径>` 从指定提交打包，再核对源码和 `runtime/manifest.json`。脚本在构建端安装锁定依赖，将官方 Node.js 和许可证一起打入 ZIP。上传前从离线 ZIP 解包，用精简的 Windows PATH 实测 `install.cmd` 和 `restore.cmd`，核对同版本原版还原及外置资源。公开后匿名重新下载 ZIP 和校验文件，核对标签、主分支提交、清单和 SHA-256，再确认保留清单上的安装包仍公开可下载。
 
