@@ -52,6 +52,9 @@
 
 ## 验证边界与剩余限制
 
+- Windows 2.38.0 的 v1.2.8 离线 ZIP 在 Windows x64 上以不含系统 Node.js/npm 的 PATH 验证 `install.cmd`、重复安装、`restore.cmd` 及拒绝 2.36.0 原版。2026-12-06 由同一 ZIP 应用到本机，补丁 ASAR SHA-256 为 `2ccaf8e0fc2e18d0e3e13322a587170cc684601e4439172b955724b112039d24`，保留同版本原版及校验记录。使用桌面「反重力」启动后确认主页、菜单、设置搜索框和模型页的 Gemini API 密钥说明及链接。
+- [Windows 2.38.0 公开发行](https://github.com/haha997123/antigravity-chinese-expanded/releases/tag/v1.2.8-ag2.38.0)的 ZIP 与 `SHA256SUMS.txt` 已匿名回下载。发行 ZIP 和本地包的 SHA-256 均为 `a0e5ae1f94f827f0cbf3b315a6ea58dd5ae85fb71ea2b94fbb632ad49f133039`。运行时清单指定客户端 2.38.0，29 个源码文件、89 个随附运行时和依赖文件通过核对，`sourceCommit` `1d9833edd1055c2c4bfcd037a568657549f30d0d` 与发行标签提交一致。此前七个客户端版本的公开 ZIP 和校验附件仍可下载。
+
 - v1.2.5 为 Windows 2.34.0、2.33.0、2.32.2、2.32.1 单独打包离线 ZIP。每个 ZIP 从对应 Google 原版安装器提取的资源上验证 `install.cmd`、重复安装、`restore.cmd`、同版本备份及原生文件完整性。包内清单指定客户端版本，选错离线包时在写入前停止。实机架构验证范围为 Windows x64。
 - v1.2.4 将 `install.cmd`、`restore.cmd` 和中文标题开关改为使用包内 Node.js 与锁定依赖，消除了必须预装 Node.js 或现场下载依赖的问题。发行验证覆盖 Windows x64 上从完整 ZIP 解包、移除系统 Node.js/npm 的 PATH 后实际安装、重复安装及逐字节还原，并核对原生程序和 377 个外置资源。ARM64 核对官方二进制、架构和批处理选择分支，实机运行仍待 ARM64 设备验证。
 - Windows 2.35.1 本机启动后，实测主窗口、菜单和应用设置中的「防止休眠」。页面内查找的上限计数及插件权限提示来自打包资源和模拟验证。
