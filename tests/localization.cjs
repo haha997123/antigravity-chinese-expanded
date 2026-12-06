@@ -134,6 +134,29 @@ for (const [hostname,expected] of [
   const modelNoticeInInput = new Element('textarea', []);
   modelNoticeInInput.value = runningModelNotice;
   const inboxMode = new TextNode('Inbox Mode');
+  const chromeImport = new Element('button', [new TextNode('Import from Chrome')], { 'data-testid': 'browser-site-data-open-chrome-import' });
+  const apiKeyInput = new Element('input', [], { 'aria-label': 'Gemini API key' });
+  apiKeyInput.value = 'Gemini API key';
+  const workspaceFolder = new Element('li', [new TextNode('C:\\Projects\\Restricted')], { title: 'C:\\Projects\\Restricted' });
+  const restrictedFolders = new Element('ul', [workspaceFolder], { 'aria-label': 'Untrusted folders' });
+  const automationMode = new Element('div', [new TextNode('New conversation each run')], { role: 'option', 'data-value': 'new' });
+  const unrelatedText = [
+    new Element('div', [new TextNode('Import from Chrome')], { 'data-testid': 'user-message' }),
+    new Element('div', [new TextNode('New conversation each run')], { 'data-testid': 'agent-response' }),
+    new Element('pre', [new TextNode('Gemini API key')]),
+  ];
+  const settingsSearch = new Element('input', [], { 'data-testid': 'settings-search-input', placeholder: 'Search settings', 'aria-label': 'Search settings' });
+  settingsSearch.value = 'Search settings';
+  const apiKeyLink = new Element('a', [new TextNode('your Google AI Studio key')], { href: 'https://aistudio.google.com/apikey' });
+  const apiKeySubtitle = new Element('div', [
+    new TextNode('Add '), new Element('span', [apiKeyLink]),
+    new TextNode(' to use Gemini models at API pricing for chats on this computer.'),
+  ], { class: 'text-sm text-muted-foreground leading-relaxed' });
+  const apiKeysSection = new Element('div', [apiKeySubtitle], { 'data-testid': 'api-keys-section' });
+  const quotedApiKeySubtitle = new Element('div', [
+    new TextNode('Add '), new Element('a', [new TextNode('your Google AI Studio key')], { href: 'https://aistudio.google.com/apikey' }),
+    new TextNode(' to use Gemini models at API pricing for chats on this computer.'),
+  ], { class: 'text-sm text-muted-foreground leading-relaxed', 'data-testid': 'user-message' });
   const body = new Element('div', [label,missing,settingsName,browserDescription,shortcutName,sidebarButton,browserSearch,
     effortHeader, effortOption, new Element('div', [effortTooltip], { role: 'tooltip' }),
     new Element('div', [offloadTooltip], { role: 'tooltip' }),
@@ -146,7 +169,9 @@ for (const [hostname,expected] of [
     new Element('div', [quotedEffort, quotedOffloadHelp], { 'data-testid': 'agent-response' }),
     new Element('div', [userText, quotedCount], { 'data-testid': 'user-message' }), new Element('pre', [codeText, codeCount]),
     new Element('span', [countText], { 'data-testid': 'find-bar-match-count' }), countInput, modelSelection, inboxMode,
-    runningModelTooltip, queuedModelTooltip, runningModelButton, queuedModelButton, modelNoticeInMessage, modelNoticeInCode, modelNoticeInInput]);
+    runningModelTooltip, queuedModelTooltip, runningModelButton, queuedModelButton, modelNoticeInMessage, modelNoticeInCode, modelNoticeInInput,
+    chromeImport, apiKeyInput, restrictedFolders, automationMode, ...unrelatedText,
+    settingsSearch, apiKeysSection, quotedApiKeySubtitle]);
   const showContextMenu=()=>{};
   let onMutation;
   const scope={
@@ -215,6 +240,32 @@ for (const [hostname,expected] of [
   assert.equal(modelNoticeInCode.textContent, runningModelNotice);
   assert.equal(modelNoticeInInput.value, runningModelNotice);
   assert.equal(inboxMode.textContent, translated ? '收件箱模式' : 'Inbox Mode');
+  assert.equal(chromeImport.textContent, translated ? '从 Chrome 导入' : 'Import from Chrome');
+  assert.equal(apiKeyInput.getAttribute('aria-label'), translated ? 'Gemini API 密钥' : 'Gemini API key');
+  assert.equal(apiKeyInput.value, 'Gemini API key');
+  assert.equal(settingsSearch.getAttribute('placeholder'), translated ? '搜索设置' : 'Search settings');
+  assert.equal(settingsSearch.getAttribute('aria-label'), translated ? '搜索设置' : 'Search settings');
+  assert.equal(settingsSearch.value, 'Search settings');
+  const englishApiKeyHelp = 'Add your Google AI Studio key to use Gemini models at API pricing for chats on this computer.';
+  const chineseApiKeyHelp = '添加 Google AI Studio 密钥，即可在此电脑的会话中按 API 价格使用 Gemini 模型。';
+  assert.equal(apiKeySubtitle.textContent, translated ? chineseApiKeyHelp : englishApiKeyHelp);
+  assert.equal(apiKeyLink.getAttribute('href'), 'https://aistudio.google.com/apikey');
+  assert.equal(quotedApiKeySubtitle.textContent, englishApiKeyHelp);
+  if (translated) {
+    const suffix = apiKeySubtitle.childNodes[2];
+    suffix.textContent = ' to use Gemini models at API pricing for chats on this computer.';
+    onMutation([{ type: 'characterData', target: suffix }]);
+    assert.equal(apiKeySubtitle.textContent, chineseApiKeyHelp);
+    const patchWrites = suffix.writes;
+    onMutation([{ type: 'characterData', target: suffix }]);
+    assert.equal(suffix.writes, patchWrites);
+  }
+  assert.equal(restrictedFolders.getAttribute('aria-label'), translated ? '未受信任的文件夹' : 'Untrusted folders');
+  assert.equal(workspaceFolder.textContent, 'C:\\Projects\\Restricted');
+  assert.equal(workspaceFolder.getAttribute('title'), 'C:\\Projects\\Restricted');
+  assert.equal(automationMode.textContent, translated ? '每次在新会话中运行' : 'New conversation each run');
+  assert.equal(automationMode.getAttribute('data-value'), 'new');
+  assert.deepEqual(unrelatedText.map(element => element.textContent), ['Import from Chrome', 'New conversation each run', 'Gemini API key']);
   assert.equal(countText.textContent, translated ? '第 2 项，共 8 项' : '2 of 8');
   assert.equal(quotedCount.textContent, '2 of 8');
   assert.equal(codeCount.textContent, '2 of 8');

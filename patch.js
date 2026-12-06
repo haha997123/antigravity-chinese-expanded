@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 
 const SUPPORTED_VERSION = '2.32.1';
-const SUPPORTED_VERSIONS = ['2.32.1', '2.32.2', '2.33.0', '2.34.0', '2.35.1', '2.35.2', '2.36.0'];
+const SUPPORTED_VERSIONS = ['2.32.1', '2.32.2', '2.33.0', '2.34.0', '2.35.1', '2.35.2', '2.36.0', '2.38.0'];
 const PATCH_MARKER = 'ANTIGRAVITY CHINESE LOCALIZATION PATCH';
 const UI_PATCH_MARKER = '// ANTIGRAVITY CHINESE UI-ONLY PATCH';
 const EXPECTED_MODULES = ['preload', 'main', 'menu', 'tray', 'updater', 'provisionSplash', 'ipcHandlers'];
@@ -740,6 +740,27 @@ function buildInjectScript(dict) {
   function translateComposedDescription(element) {
     if (isInExcludedZone(element)) return;
     if (translateProjectDeleteDescription(element)) return;
+    if (element.tagName === 'DIV' && element.matches('.text-sm.text-muted-foreground.leading-relaxed') &&
+        hasAncestorTestId(element, 'api-keys-section') && element.childNodes.length === 3) {
+      const [before, wrapper, after] = element.childNodes;
+      const linkSelector = 'a[href="https://aistudio.google.com/apikey"]';
+      const link = wrapper.nodeType === Node.ELEMENT_NODE &&
+        (wrapper.matches(linkSelector) ? wrapper : wrapper.querySelector(linkSelector));
+      if (link && link.childNodes.length === 1) {
+        const fragments = [
+          [before, 'Add', '添加 '],
+          [link.childNodes[0], 'your Google AI Studio key', 'Google AI Studio 密钥'],
+          [after, 'to use Gemini models at API pricing for chats on this computer.', '，即可在此电脑的会话中按 API 价格使用 Gemini 模型。']
+        ];
+        if (fragments.every(([node, english, chinese]) =>
+          node.nodeType === Node.TEXT_NODE && [english, chinese.trim()].includes(node.textContent.trim()))) {
+          for (const [node, , chinese] of fragments) {
+            if (node.textContent !== chinese) node.textContent = chinese;
+          }
+          return;
+        }
+      }
+    }
     if (element.tagName === 'P' && hasAncestorTestId(element, 'sidecar-list-empty')) {
       const emptyText = element.textContent.replace(/\\s+/g, ' ').trim();
       if (/^(?:No|否)\\s*automations\\s+yet$/i.test(emptyText)) {
