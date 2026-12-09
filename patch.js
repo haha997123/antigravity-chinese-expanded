@@ -652,16 +652,35 @@ function buildInjectScript(dict) {
     return false;
   }
 
+  function isForkSourceButton(button) {
+    if (button?.tagName !== 'BUTTON') return false;
+    const row = button.parentElement;
+    const bannerTitle = row?.parentElement?.getAttribute('title');
+    if (!bannerTitle || !['Open side-by-side view', normalizedDict['Open side-by-side view']].includes(bannerTitle)) return false;
+    return Array.from(row.childNodes).some(node =>
+      node.tagName === 'SPAN' && node.matches('.shrink-0.select-none') &&
+      ['Forked from', normalizedDict['Forked from']].includes(node.textContent));
+  }
+
+  function isCredentialDataElement(element, testId) {
+    if (['credential-auth-pill', 'credential-plugin-pill', 'credential-host-chips'].includes(testId)) return true;
+    if (testId?.startsWith('credential-scope-option-')) return testId !== 'credential-scope-option-__global__';
+    if (element.tagName === 'STRONG' && hasAncestorTestId(element, 'delete-credential-modal')) return true;
+    if (element.tagName !== 'SPAN' || element.getAttribute('class') !== 'font-medium text-foreground') return false;
+    for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+      if (parent.getAttribute('data-testid')?.startsWith('credential-row-')) return true;
+    }
+    return false;
+  }
+
   function isPluginNameElement(element) {
     const testId = element.getAttribute && element.getAttribute('data-testid');
     if (['featured-carousel-headline', 'featured-carousel-member-tile', 'plugin-view-title-bar-title', 'custom-view-pane-title', 'permission-app-header'].includes(testId)) return true;
     if (typeof testId === 'string' && testId.startsWith('conversation-group-') && testId !== 'conversation-group-header') return true;
     if (typeof testId === 'string' && testId.startsWith('conversation-project-')) return true;
-    // The fork banner button contains the original conversation's displayed name.
-    if (element.tagName === 'SPAN' && element.getAttribute('class') === 'truncate' && element.parentElement?.tagName === 'BUTTON') {
-      const bannerTitle = element.parentElement.parentElement?.parentElement?.getAttribute('title');
-      if (bannerTitle && ['Open side-by-side view', normalizedDict['Open side-by-side view']].includes(bannerTitle)) return true;
-    }
+    if (isCredentialDataElement(element, testId)) return true;
+    if (element.tagName === 'SPAN' && element.getAttribute('class') === 'truncate' &&
+        isForkSourceButton(element.parentElement)) return true;
     if (element.tagName === 'H2' && element.parentElement && element.parentElement.getAttribute && element.parentElement.getAttribute('data-testid') === 'conversation-group-header') return true;
     if (element.tagName === 'H3' && hasAncestorTestId(element, 'featured-carousel')) return true;
     const classes = (element.getAttribute && element.getAttribute('class') || '').split(/\\s+/);
@@ -1344,6 +1363,13 @@ function buildInjectScript(dict) {
 
   const uiDateMonths = {January:1,February:2,March:3,April:4,May:5,June:6,July:7,August:8,September:9,October:10,November:11,December:12};
 
+  function formatShortUiDate(monthText, dayText, year) {
+    const monthName = Object.keys(uiDateMonths).find(month => month === monthText || month.slice(0, 3) === monthText);
+    const day = Number(dayText);
+    if (!monthName || day < 1 || day > 31) return null;
+    return (year ? year + ' 年 ' : '') + uiDateMonths[monthName] + ' 月 ' + day + ' 日';
+  }
+
   function formatUiDate(value) {
     return value.replace(/\\b(January|February|March|April|May|June|July|August|September|October|November|December)\\s+(\\d{1,2}),\\s+(\\d{4})\\b/g, (original, month, day, year) => Number(day) >= 1 && Number(day) <= 31 ? year + ' 年 ' + uiDateMonths[month] + ' 月 ' + Number(day) + ' 日' : original);
   }
@@ -1362,14 +1388,17 @@ function buildInjectScript(dict) {
     if (modelEffortTail) return modelEffortTail[1] + ' ' + effortNames[modelEffortTail[2].toLowerCase()];
     const paidPlanNotice = normalizedText.match(/^(.+?) (?:is now available|are available) on paid Pro and Ultra plans\\. Third-party model access will no longer be available on your current plan starting on (.+)\\.$/);
     if (paidPlanNotice) return paidPlanNotice[1].replace(/ and /g, ' 和 ') + ' 现已向付费 Pro 和 Ultra 方案用户开放。从 ' + formatUiDate(paidPlanNotice[2]) + '起，你当前的方案将不再提供第三方模型访问权限。';
+    const seasonalEnd = normalizedText.match(/^Small holiday details through ([A-Z][a-z]+)\\.? (\\d{1,2})(?:, (\\d{4}))?$/);
+    if (seasonalEnd) {
+      const date = formatShortUiDate(seasonalEnd[1], seasonalEnd[2], seasonalEnd[3]);
+      if (date) return '节日装饰持续至 ' + date;
+    }
     const modelLeavingNotice = normalizedText.match(/^(.+?)\\. Leaving on ([A-Z][a-z]+)\\.? (\\d{1,2})(?:, (\\d{4}))?\\.?$/);
     if (modelLeavingNotice) {
       const [, description, monthText, dayText, year] = modelLeavingNotice;
       const label = normalizedDict[description + '.'] || normalizedDict[description];
-      const monthName = Object.keys(uiDateMonths).find(month => month === monthText || month.slice(0, 3) === monthText);
-      const day = Number(dayText);
-      if (label && monthName && day >= 1 && day <= 31) {
-        const date = (year ? year + ' 年 ' : '') + uiDateMonths[monthName] + ' 月 ' + day + ' 日';
+      const date = formatShortUiDate(monthText, dayText, year);
+      if (label && date) {
         return label.replace(/[。.]$/, '') + '。将于 ' + date + '下线。';
       }
     }
@@ -1781,7 +1810,11 @@ function buildInjectScript(dict) {
       // Tooltips and titles
       if (node.hasAttribute('title')) {
         const title = node.getAttribute('title');
-        const translated = translateThemeColorAttribute(node, title) ?? translateText(title);
+        // In the fork banner the title suffix is a conversation name, even if
+        // the full title would match another command such as "Open Settings".
+        const translated = isForkSourceButton(node)
+          ? (!isInExcludedZone(node) && title.startsWith('Open ') ? '打开 ' + title.slice(5) : null)
+          : translateThemeColorAttribute(node, title) ?? translateText(title);
         if (translated !== null && translated !== title) {
           node.setAttribute('title', translated);
         }
@@ -1789,7 +1822,14 @@ function buildInjectScript(dict) {
       // ARIA labels (commonly used by icon-only buttons)
       if (node.hasAttribute('aria-label')) {
         const ariaLabel = node.getAttribute('aria-label');
-        const translated = translateThemeColorAttribute(node, ariaLabel) ?? translateText(ariaLabel);
+        const testId = node.getAttribute('data-testid');
+        const credentialAction = testId?.startsWith('credential-rotate-') || testId?.startsWith('credential-delete-')
+          ? ariaLabel.match(/^(Configure|Replace|Delete) (.+)$/)
+          : null;
+        const credentialActions = { Configure: '配置', Replace: '替换', Delete: '删除' };
+        const translated = credentialAction
+          ? credentialActions[credentialAction[1]] + ' ' + credentialAction[2]
+          : translateThemeColorAttribute(node, ariaLabel) ?? translateText(ariaLabel);
         if (translated !== null && translated !== ariaLabel) {
           node.setAttribute('aria-label', translated);
         }

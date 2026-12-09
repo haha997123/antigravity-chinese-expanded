@@ -167,7 +167,40 @@ for (const [hostname,expected] of [
   ], { 'data-testid': 'agent-response' });
   const originalConversationName = new Element('span', [new TextNode('Settings')], { class: 'truncate' });
   const originalConversationButton = new Element('button', [originalConversationName], { title: 'Open Settings' });
-  const forkBanner = new Element('div', [new Element('div', [originalConversationButton])], { title: 'Open side-by-side view' });
+  const forkBanner = new Element('div', [new Element('div', [
+    new Element('span', [new TextNode('Forked from')], { class: 'shrink-0 select-none' }),
+    originalConversationButton,
+  ])], { title: 'Open side-by-side view' });
+  const openSettings = new Element('button', [], { title: 'Open Settings' });
+  const settingsLabels = [
+    ['From settings', '来自设置', 'permissions-default-tag'],
+    ['Notification settings', '通知设置', 'app-notification-settings'],
+    ['Seasonal touches', '节日装饰', 'seasonal-touches-setting-row'],
+    ['Small holiday details through Jan 1', '节日装饰持续至 1 月 1 日', 'seasonal-touches-setting-row'],
+    ['Small holiday details through February 3, 2027', '节日装饰持续至 2027 年 2 月 3 日', 'seasonal-touches-setting-row'],
+    ['Small holiday details through Feb 32', 'Small holiday details through Feb 32', 'seasonal-touches-setting-row'],
+    ['Browser actuation rules', '浏览器操作规则', 'browser-actuation-rules'],
+    ['Configure global network secrets and environment variables for your remote environments.', '配置远程环境的全局网络密钥和环境变量。', 'environment-settings'],
+    ['Network secrets', '网络密钥', 'network-secret-section'],
+    ['Environment variables', '环境变量', 'environment-variable-section'],
+    ['+ Add secret', '+ 添加密钥', 'add-network-secret-button'],
+    ['+ Add variable', '+ 添加变量', 'add-env-var-button'],
+    ['No global network secrets saved yet.', '尚未保存全局网络密钥。', 'network-secrets-empty'],
+    ['No global environment variables saved yet.', '尚未保存全局环境变量。', 'environment-variables-empty'],
+  ].map(([english, expected, testId]) => ({
+    english, expected, element: new Element('div', [new TextNode(english)], { 'data-testid': testId }),
+  }));
+  const quotedSeason = new Element('pre', [new TextNode(settingsLabels[3].english)]);
+  const quotedEnvironment = new Element('p', [new TextNode(settingsLabels[7].english)], { 'data-testid': 'user-message' });
+  const credentialInput = new Element('input', [], { placeholder: 'Secret value', 'data-testid': 'credential-secret-value' });
+  credentialInput.value = 'Network secrets';
+  const credentialName = new Element('span', [new TextNode('Network secrets')], { class: 'font-medium text-foreground' });
+  const credentialFormat = new Element('span', [new TextNode('Custom Header')], { 'data-testid': 'credential-auth-pill' });
+  const rotateCredential = new Element('button', [new TextNode('Replace')], {
+    'data-testid': 'credential-rotate-example', 'aria-label': 'Replace Network secrets',
+  });
+  const credentialRow = new Element('div', [credentialName, credentialFormat, rotateCredential], { 'data-testid': 'credential-row-example' });
+  const credentialScope = new Element('span', [new TextNode('Settings')], { 'data-testid': 'credential-scope-option-example' });
   const quotaNotices = [
     ['5-hour usage limit reached', '已达到 5 小时用量上限'],
     ['Your 8-hour usage limit has been reached.', '你已达到 8 小时用量上限。'],
@@ -192,6 +225,8 @@ for (const [hostname,expected] of [
     runningModelTooltip, queuedModelTooltip, runningModelButton, queuedModelButton, modelNoticeInMessage, modelNoticeInCode, modelNoticeInInput,
     chromeImport, apiKeyInput, restrictedFolders, automationMode, ...unrelatedText,
     settingsSearch, apiKeysSection, quotedApiKeySubtitle, forkProtectedContent, forkBanner, quotedQuotaNotice,
+    openSettings, quotedSeason, quotedEnvironment, credentialInput, ...settingsLabels.map(({ element }) => element),
+    credentialRow, credentialScope,
     ...quotaNotices.map(({ node }) => new Element('div', [node], { role: 'tooltip' }))]);
   const showContextMenu=()=>{};
   let onMutation;
@@ -278,6 +313,30 @@ for (const [hostname,expected] of [
   assert.equal(forkProtectedContent.querySelector('[data-testid="agent-response-text"]').textContent, forkLabel);
   assert.equal(forkBanner.getAttribute('title'), translated ? '打开并排视图' : 'Open side-by-side view');
   assert.equal(originalConversationName.textContent, 'Settings');
+  assert.equal(originalConversationButton.getAttribute('title'), translated ? '打开 Settings' : 'Open Settings');
+  assert.equal(openSettings.getAttribute('title'), translated ? '打开设置' : 'Open Settings');
+  for (const { english, expected, element } of settingsLabels) {
+    assert.equal(element.textContent, translated ? expected : english, english);
+  }
+  assert.equal(quotedSeason.textContent, settingsLabels[3].english);
+  assert.equal(quotedEnvironment.textContent, settingsLabels[7].english);
+  assert.equal(credentialInput.getAttribute('placeholder'), translated ? '密钥值' : 'Secret value');
+  assert.equal(credentialInput.value, 'Network secrets');
+  assert.equal(credentialName.textContent, 'Network secrets');
+  assert.equal(credentialFormat.textContent, 'Custom Header');
+  assert.equal(credentialScope.textContent, 'Settings');
+  assert.equal(rotateCredential.getAttribute('aria-label'), translated ? '替换 Network secrets' : 'Replace Network secrets');
+  if (translated) {
+    const renamed = 'Terminal,  Release #2';
+    const textNode = originalConversationName.childNodes[0];
+    textNode.textContent = renamed;
+    originalConversationButton.setAttribute('title', 'Open ' + renamed);
+    onMutation([{ type: 'characterData', target: textNode }, { type: 'attributes', target: originalConversationButton }]);
+    assert.equal(originalConversationName.textContent, renamed);
+    assert.equal(originalConversationButton.getAttribute('title'), '打开 ' + renamed);
+    onMutation([{ type: 'attributes', target: originalConversationButton }]);
+    assert.equal(originalConversationButton.getAttribute('title'), '打开 ' + renamed);
+  }
   for (const { english, expected, node } of quotaNotices) assert.equal(node.textContent, translated ? expected : english);
   assert.equal(quotedQuotaNotice.textContent, quotaNotices[2].english);
   if (translated) {
