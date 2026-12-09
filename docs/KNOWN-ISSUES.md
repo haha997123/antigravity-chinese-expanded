@@ -64,6 +64,9 @@
 
 ## 验证边界与剩余限制
 
+- v1.2.12 在 Windows x64 从完整离线 ZIP 测试 2.39.0 的安装、重复安装、逐字节还原及旧版拦截。还原 SHA-256 为 `5648860bfb7c4ed5fca02c94a1f5bc3b373efd906c9b91f11eeab5b605610677`，补丁 ASAR 为 `23c1beee8da1a62ccc3566645431147a304bf5ce2dbd6c78b01718ba16b58f34`。两份原生程序和 378 项外置资源保持字节一致。
+- [Windows 2.39.0 公开发行](https://github.com/haha997123/antigravity-chinese-expanded/releases/tag/v1.2.12-ag2.39.0)的 ZIP 与 `SHA256SUMS.txt` 已匿名回下载。ZIP SHA-256 为 `076f69ef6324f6bdcee6bee626550186edda4bc9e5ee7c45c1bc85e75b4b0437`，与本地构建一致。清单含 2.39.0 和发行标签提交 `d10205642eaa3bf4a9d437f4c77661d7ffcae97c`。29 个源码及 89 个运行时文件通过逐项复核。较早的适配版本仍可下载，2.39.0 此前的发行保留历史页及标签。
+
 - Windows 2.39.0 的 v1.2.9 离线 ZIP 在 Windows x64 上验证 `install.cmd`、重复安装、`restore.cmd` 和拒绝 2.38.0 原版。测试 PATH 无系统 Node.js/npm。还原 ASAR 与 2.39.0 原版逐字节一致，两个原生程序和 378 个外置文件的 SHA-256 均一致。2026-12-09 用同一离线包应用到本机，补丁 ASAR SHA-256 为 `cc64686f696e882c76288249dd5e284131e4d02c115cd54ccf91c5615b40542f`，同版本原版和校验记录留在安装目录。通过桌面「反重力」重启并检查主页、侧栏、设置及搜索框。
 - [Windows 2.39.0 公开发行](https://github.com/haha997123/antigravity-chinese-expanded/releases/tag/v1.2.9-ag2.39.0)的 ZIP 和 `SHA256SUMS.txt` 已匿名回下载，ZIP 的 SHA-256 与本机一致，为 `897367bfd4bdd8e3ae4d1062357e9a29d43d7a17f6cd7cdb2ed377acabbfb03c`。清单的目标版本为 2.39.0，29 个源码文件与标签提交 `0140851c283a06a512bb7b381aa16d63217cc62f` 一致，89 个运行时和依赖文件通过哈希校验。此前八个客户端版本的公开 ZIP 和校验附件仍可下载。
 
