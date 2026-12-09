@@ -157,6 +157,26 @@ for (const [hostname,expected] of [
     new TextNode('Add '), new Element('a', [new TextNode('your Google AI Studio key')], { href: 'https://aistudio.google.com/apikey' }),
     new TextNode(' to use Gemini models at API pricing for chats on this computer.'),
   ], { class: 'text-sm text-muted-foreground leading-relaxed', 'data-testid': 'user-message' });
+  const forkLabel = 'Fork in Current Folder';
+  const forkTrigger = new Element('button', [], { 'aria-label': 'Fork Conversation', 'data-tooltip-id': 'fork-:fixture:' });
+  const forkOption = new Element('span', [new TextNode(forkLabel)], { 'data-testid': 'fork-target-option' });
+  const terminalForkLabel = new Element('pre', [new Element('span', [new TextNode(forkLabel)], { 'data-testid': 'fork-target-option' })]);
+  const forkProtectedContent = new Element('div', [terminalForkLabel,
+    new Element('div', [forkTrigger, forkOption], { 'data-testid': 'cascade-system-message-toolbar' }),
+    new Element('p', [new TextNode(forkLabel)], { 'data-testid': 'agent-response-text' }),
+  ], { 'data-testid': 'agent-response' });
+  const originalConversationName = new Element('span', [new TextNode('Settings')], { class: 'truncate' });
+  const originalConversationButton = new Element('button', [originalConversationName], { title: 'Open Settings' });
+  const forkBanner = new Element('div', [new Element('div', [originalConversationButton])], { title: 'Open side-by-side view' });
+  const quotaNotices = [
+    ['5-hour usage limit reached', '已达到 5 小时用量上限'],
+    ['Your 8-hour usage limit has been reached.', '你已达到 8 小时用量上限。'],
+    ['Your 5-hour usage limit has been reached. It will refresh on 12/10/2026, 9:42:17 AM.', '你已达到 5 小时用量上限。用量将于 12/10/2026, 9:42:17 AM恢复。'],
+    ['Your quota for Gemini 4 Argon resets at 9:21 AM.', 'Gemini 4 Argon 的配额将于 9:21 AM重置。'],
+    ['Your quota for Claude Sonnet resets on December 12, 2026.', 'Claude Sonnet 的配额将于 2026 年 12 月 12 日重置。'],
+    ['Your quota for this model has been reached.', '此模型的配额已用尽。'],
+  ].map(([english, expected]) => ({ english, expected, node: new TextNode(english) }));
+  const quotedQuotaNotice = new Element('div', [new TextNode(quotaNotices[2].english)], { 'data-testid': 'user-message' });
   const body = new Element('div', [label,missing,settingsName,browserDescription,shortcutName,sidebarButton,browserSearch,
     effortHeader, effortOption, new Element('div', [effortTooltip], { role: 'tooltip' }),
     new Element('div', [offloadTooltip], { role: 'tooltip' }),
@@ -171,7 +191,8 @@ for (const [hostname,expected] of [
     new Element('span', [countText], { 'data-testid': 'find-bar-match-count' }), countInput, modelSelection, inboxMode,
     runningModelTooltip, queuedModelTooltip, runningModelButton, queuedModelButton, modelNoticeInMessage, modelNoticeInCode, modelNoticeInInput,
     chromeImport, apiKeyInput, restrictedFolders, automationMode, ...unrelatedText,
-    settingsSearch, apiKeysSection, quotedApiKeySubtitle]);
+    settingsSearch, apiKeysSection, quotedApiKeySubtitle, forkProtectedContent, forkBanner, quotedQuotaNotice,
+    ...quotaNotices.map(({ node }) => new Element('div', [node], { role: 'tooltip' }))]);
   const showContextMenu=()=>{};
   let onMutation;
   const scope={
@@ -251,6 +272,14 @@ for (const [hostname,expected] of [
   assert.equal(apiKeySubtitle.textContent, translated ? chineseApiKeyHelp : englishApiKeyHelp);
   assert.equal(apiKeyLink.getAttribute('href'), 'https://aistudio.google.com/apikey');
   assert.equal(quotedApiKeySubtitle.textContent, englishApiKeyHelp);
+  assert.equal(forkTrigger.getAttribute('aria-label'), translated ? '分叉对话' : 'Fork Conversation');
+  assert.equal(forkOption.textContent, translated ? '在当前文件夹中分叉会话' : forkLabel);
+  assert.equal(terminalForkLabel.textContent, forkLabel);
+  assert.equal(forkProtectedContent.querySelector('[data-testid="agent-response-text"]').textContent, forkLabel);
+  assert.equal(forkBanner.getAttribute('title'), translated ? '打开并排视图' : 'Open side-by-side view');
+  assert.equal(originalConversationName.textContent, 'Settings');
+  for (const { english, expected, node } of quotaNotices) assert.equal(node.textContent, translated ? expected : english);
+  assert.equal(quotedQuotaNotice.textContent, quotaNotices[2].english);
   if (translated) {
     const suffix = apiKeySubtitle.childNodes[2];
     suffix.textContent = ' to use Gemini models at API pricing for chats on this computer.';
@@ -1092,6 +1121,23 @@ function scenario(hostname) {
       ['back', '返回'], ['forward', '前进'], ['reload', '重新加载'], ['conn', '连接信息…']
     ]);
 
+    const projectMenu = deepFreeze([{
+      id: 'move-to-project', type: 'submenu', label: 'Move to Workspace', items: [
+        { id: 'project-1', label: 'Settings', type: 'checkbox', checked: true },
+        { id: 'project-2', label: 'New Workspace...', type: 'checkbox', checked: false },
+        { id: 'project-new', label: 'New Workspace...' },
+        { id: 'project-remove', label: 'Remove from Workspace' }
+      ]
+    }]);
+    const translatedProjects = sandbox._agTranslateContextMenuItems(projectMenu);
+    assert.equal(translatedProjects[0].label, '移动到工作空间');
+    assert.deepEqual(Array.from(translatedProjects[0].items, item => item.label), [
+      'Settings', 'New Workspace...', '新建工作空间…', '从工作空间中移除'
+    ]);
+    assert.equal(translatedProjects[0].items[0].checked, true);
+
+    const domCustomProjectText = new TextNode('New Project...');
+    const domNewProjectText = new TextNode('New Project...');
     const domCustomGroupText = new TextNode('Settings');
     const domCustomGroupPinText = new TextNode('Pin');
     const domNewGroupText = new TextNode('New Group');
@@ -1103,6 +1149,8 @@ function scenario(hostname) {
       new Element('div', [domCustomGroupText], { 'data-testid': 'conversation-group-Settings' }),
       new Element('div', [domCustomGroupPinText], { 'data-testid': 'conversation-group-Pin' }),
       new Element('div', [domNewGroupText], { 'data-testid': 'conversation-groups-new' }),
+      new Element('div', [domCustomProjectText], { 'data-testid': 'conversation-project-customer' }),
+      new Element('div', [domNewProjectText], { 'data-testid': 'conversation-projects-new' }),
       new Element('div', [domMenuTimeText], { class: 'px-2 py-1 text-sm text-muted-foreground select-none pointer-events-none' }),
       new Element('div', [new Element('span', [domForwardText], { class: 'truncate' })], { 'data-testid': 'webview-context-menu-forward' })
     ], { 'data-testid': 'context-menu-popup' });
@@ -1112,6 +1160,8 @@ function scenario(hostname) {
     assert.equal(domCustomGroupText.textContent, 'Settings');
     assert.equal(domCustomGroupPinText.textContent, 'Pin');
     assert.equal(domNewGroupText.textContent, '新建分组');
+    assert.equal(domCustomProjectText.textContent, 'New Project...');
+    assert.equal(domNewProjectText.textContent, '新建项目…');
     assert.equal(domMenuTimeText.textContent, '2 小时前');
     assert.equal(domForwardText.textContent, '前进');
 
@@ -1258,6 +1308,20 @@ scenario('example.com');
     assert.equal(mainMenu.items[6].label, 'constructor');
     assert.equal(mainMenu.items[7].label, 'toString');
     assert.equal(mainMenu.items[8].label, '__proto__');
+
+    const projectMenu = Menu.buildFromTemplate([{
+      id: 'move-to-project', label: 'Move to Project', submenu: [
+        { id: 'project-1', label: 'Settings', type: 'checkbox', checked: true },
+        { id: 'project-2', label: 'New Project...' },
+        { id: 'project-new', label: 'New Project...' },
+        { id: 'project-remove', label: 'Remove from Project' }
+      ]
+    }]);
+    assert.equal(projectMenu.items[0].label, '移动到项目');
+    assert.deepEqual(projectMenu.items[0].submenu.items.map(item => item.label), [
+      'Settings', 'New Project...', '新建项目…', '从项目中移除'
+    ]);
+    assert.equal(projectMenu.items[0].submenu.items[0].checked, true);
   } finally {
     if (path.dirname(fs.realpathSync(dir)) !== tempRoot || fs.lstatSync(dir).isSymbolicLink()) throw new Error('Test cleanup containment check failed');
     fs.rmSync(dir, { recursive: true, force: true });

@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 
 const SUPPORTED_VERSION = '2.32.1';
-const SUPPORTED_VERSIONS = ['2.32.1', '2.32.2', '2.33.0', '2.34.0', '2.35.1', '2.35.2', '2.36.0', '2.38.0'];
+const SUPPORTED_VERSIONS = ['2.32.1', '2.32.2', '2.33.0', '2.34.0', '2.35.1', '2.35.2', '2.36.0', '2.38.0', '2.39.0'];
 const PATCH_MARKER = 'ANTIGRAVITY CHINESE LOCALIZATION PATCH';
 const UI_PATCH_MARKER = '// ANTIGRAVITY CHINESE UI-ONLY PATCH';
 const EXPECTED_MODULES = ['preload', 'main', 'menu', 'tray', 'updater', 'provisionSplash', 'ipcHandlers'];
@@ -398,6 +398,7 @@ try {
   function _isPreservedMenuItem(item, parentId, parentLabel) {
     const id = item && typeof item.id === 'string' ? item.id : '';
     if ((parentId === 'move-to-group' || id.startsWith('group-')) && id !== 'group-new' && id !== 'group-remove') return true;
+    if (parentId === 'move-to-project' && id.startsWith('project-') && id !== 'project-new' && id !== 'project-remove') return true;
     if (parentLabel === 'Connect to WSL' || parentLabel === '连接到 WSL') return true;
     return false;
   }
@@ -655,6 +656,12 @@ function buildInjectScript(dict) {
     const testId = element.getAttribute && element.getAttribute('data-testid');
     if (['featured-carousel-headline', 'featured-carousel-member-tile', 'plugin-view-title-bar-title', 'custom-view-pane-title', 'permission-app-header'].includes(testId)) return true;
     if (typeof testId === 'string' && testId.startsWith('conversation-group-') && testId !== 'conversation-group-header') return true;
+    if (typeof testId === 'string' && testId.startsWith('conversation-project-')) return true;
+    // The fork banner button contains the original conversation's displayed name.
+    if (element.tagName === 'SPAN' && element.getAttribute('class') === 'truncate' && element.parentElement?.tagName === 'BUTTON') {
+      const bannerTitle = element.parentElement.parentElement?.parentElement?.getAttribute('title');
+      if (bannerTitle && ['Open side-by-side view', normalizedDict['Open side-by-side view']].includes(bannerTitle)) return true;
+    }
     if (element.tagName === 'H2' && element.parentElement && element.parentElement.getAttribute && element.parentElement.getAttribute('data-testid') === 'conversation-group-header') return true;
     if (element.tagName === 'H3' && hasAncestorTestId(element, 'featured-carousel')) return true;
     const classes = (element.getAttribute && element.getAttribute('class') || '').split(/\\s+/);
@@ -1239,6 +1246,23 @@ function buildInjectScript(dict) {
     }
     const fixedRoots = ['code-block-preview-toggle', 'code-block-preview-button', 'code-block-raw-button', 'cos-canvas-label', 'computer-permissions-card', 'computer-permissions-relaunch', 'computer-permissions-continue', 'ask-question-collapse-button', 'ask-question-dismiss-button', 'cleared-step-notice'];
     for (const root of document.querySelectorAll(fixedRoots.map(id => '[data-testid="' + id + '"]').join(', '))) fixedLeaves(root);
+    // A completed response can place the fork controls inside the chat exclusion.
+    const forkLabel = 'Fork Conversation';
+    for (const toolbar of document.querySelectorAll('[data-testid="cascade-system-message-toolbar"]')) {
+      for (const button of toolbar.querySelectorAll('button[data-tooltip-id]')) {
+        if (!protectedUi(button) && button.getAttribute('data-tooltip-id').startsWith('fork-') &&
+            button.getAttribute('aria-label') === forkLabel && normalizedDict[forkLabel]) {
+          button.setAttribute('aria-label', normalizedDict[forkLabel]);
+        }
+      }
+    }
+    for (const option of document.querySelectorAll('[data-testid="fork-target-option"]')) {
+      const text = option.childNodes[0];
+      if (protectedUi(option) || option.childNodes.length !== 1 || text.nodeType !== Node.TEXT_NODE) continue;
+      if (['Fork in Current Folder', 'Fork in New Git Worktree'].includes(text.textContent) && normalizedDict[text.textContent]) {
+        text.textContent = normalizedDict[text.textContent];
+      }
+    }
     for (const root of document.querySelectorAll('[data-testid="browser-subagent-steps"], [data-testid="browser-subagent-step"]')) if (!protectedUi(root)) attributes(root);
     for (const root of document.querySelectorAll('[data-testid="mcp-app-view-error"]')) {
       if (protectedUi(root)) continue;
@@ -1358,8 +1382,16 @@ function buildInjectScript(dict) {
     }
     const quotaResetNotice = normalizedText.match(/^Your quota for (.+?) will reset on (.+)\\. Switch to another available model to continue\\.$/);
     if (quotaResetNotice) return (quotaResetNotice[1] === 'this model' ? '此模型' : quotaResetNotice[1] + ' ') + '的配额将于 ' + formatUiDate(quotaResetNotice[2]) + '重置。请切换到其他可用模型以继续。';
-    const quotaReachedNotice = normalizedText.match(/^Your quota for (.+?) has been reached\\. Switch to another available model to continue\\.$/);
-    if (quotaReachedNotice) return (quotaReachedNotice[1] === 'this model' ? '此模型' : quotaReachedNotice[1] + ' ') + '的配额已用尽。请切换到其他可用模型以继续。';
+    const shortQuotaReset = normalizedText.match(/^Your quota for (.+?) resets (?:at|on) (.+)\\.$/);
+    if (shortQuotaReset) return (shortQuotaReset[1] === 'this model' ? '此模型' : shortQuotaReset[1] + ' ') + '的配额将于 ' + formatUiDate(shortQuotaReset[2]) + '重置。';
+    const quotaReachedNotice = normalizedText.match(/^Your quota for (.+?) has been reached\\.( Switch to another available model to continue\\.)?$/);
+    if (quotaReachedNotice) return (quotaReachedNotice[1] === 'this model' ? '此模型' : quotaReachedNotice[1] + ' ') + '的配额已用尽。' + (quotaReachedNotice[2] ? '请切换到其他可用模型以继续。' : '');
+    const hourlyQuotaTitle = normalizedText.match(/^(\\d+)-hour usage limit reached$/);
+    if (hourlyQuotaTitle) return '已达到 ' + hourlyQuotaTitle[1] + ' 小时用量上限';
+    const hourlyQuotaNotice = normalizedText.match(/^Your (\\d+)-hour usage limit has been reached\\.(?: It will refresh on (.+)\\.)?$/);
+    if (hourlyQuotaNotice) {
+      return '你已达到 ' + hourlyQuotaNotice[1] + ' 小时用量上限。' + (hourlyQuotaNotice[2] ? '用量将于 ' + formatUiDate(hourlyQuotaNotice[2]) + '恢复。' : '');
+    }
     const baselineResetNotice = normalizedText.match(/^Your plan's baseline quota will refresh on (.+)\\.$/);
     if (baselineResetNotice) return '你的方案基础配额将于 ' + formatUiDate(baselineResetNotice[1]) + '刷新。';
     const quotaPermissionText = translateQuotaPermissionText(normalizedText);
@@ -1606,7 +1638,8 @@ function buildInjectScript(dict) {
       const next = { ...item };
       const id = typeof next.id === 'string' ? next.id : '';
       const isCustomGroup = (parentId === 'move-to-group' || id.startsWith('group-')) && id !== 'group-new' && id !== 'group-remove';
-      if (typeof next.label === 'string' && !isCustomGroup) {
+      const isCustomProject = parentId === 'move-to-project' && id.startsWith('project-') && id !== 'project-new' && id !== 'project-remove';
+      if (typeof next.label === 'string' && !isCustomGroup && !isCustomProject) {
         const normalized = next.label.replace(/\\s+/g, ' ').trim();
         if (id === 'message-timestamp') {
           const translatedTime = formatRelativeUiTime(normalized);
