@@ -143,6 +143,12 @@ try {
   const link = local.post('Requesting your permission to open URL:', 'URL: ' + url).options;
   assert.equal(link.title, '请求您授权打开网址：');
   assert.equal(link.body, 'URL：' + url);
+  const site = local.post('Requesting your permission to open site:', url).options;
+  const download = local.post('Requesting your permission to download from:', url).options;
+  assert.equal(site.title, '请求您授权打开网站：');
+  assert.equal(download.title, '请求您授权从此处下载：');
+  assert.equal(site.body, url);
+  assert.equal(download.body, url);
   assert.equal(local.post('Action requires your attention', 'The agent is waiting for your input.').options.body, '智能体正在等待您的输入。');
   assert.equal(local.post('Action requires your attention', 'unrecognized body').options.body, 'unrecognized body');
   assert.equal(local.post('Requesting your permission:', 'resource/path').options.title, '请求您的授权：');

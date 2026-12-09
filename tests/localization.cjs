@@ -157,6 +157,15 @@ for (const [hostname,expected] of [
     new TextNode('Add '), new Element('a', [new TextNode('your Google AI Studio key')], { href: 'https://aistudio.google.com/apikey' }),
     new TextNode(' to use Gemini models at API pricing for chats on this computer.'),
   ], { class: 'text-sm text-muted-foreground leading-relaxed', 'data-testid': 'user-message' });
+  const confirmationLoading = new Element('span', [new TextNode('Verifying action…')]);
+  const confirmationUnavailable = new Element('p', [new TextNode('Target preview unavailable. This action can’t be allowed.')]);
+  const confirmationButton = new Element('button', [new TextNode('I’ll enter it')], { 'data-testid': 'computer-confirmation-take-over' });
+  const confirmationValue = new Element('dd', [new Element('span', [new TextNode('Action denied.')])]);
+  const confirmationNote = new Element('div', [new Element('span', [new TextNode('Action denied.')])], { 'data-testid': 'computer-confirmation-agent' });
+  const confirmationCard = new Element('div', [
+    confirmationLoading, confirmationUnavailable, confirmationButton, confirmationValue, confirmationNote,
+  ], { 'data-testid': 'computer-confirmation-card', 'data-permission-surface': 'outlined' });
+  const confirmationResponse = new Element('div', [confirmationCard], { 'data-testid': 'agent-response' });
   const forkLabel = 'Fork in Current Folder';
   const forkTrigger = new Element('button', [], { 'aria-label': 'Fork Conversation', 'data-tooltip-id': 'fork-:fixture:' });
   const forkOption = new Element('span', [new TextNode(forkLabel)], { 'data-testid': 'fork-target-option' });
@@ -208,6 +217,9 @@ for (const [hostname,expected] of [
     ['Your quota for Gemini 4 Argon resets at 9:21 AM.', 'Gemini 4 Argon 的配额将于 9:21 AM重置。'],
     ['Your quota for Claude Sonnet resets on December 12, 2026.', 'Claude Sonnet 的配额将于 2026 年 12 月 12 日重置。'],
     ['Your quota for this model has been reached.', '此模型的配额已用尽。'],
+    ['Model unavailable, retrying in 7s (attempt 2/5)', '模型暂不可用，将在 7 秒后重试（第 2/5 次）'],
+    ['Model unavailable, retrying in 19s (attempt 1/3)', '模型暂不可用，将在 19 秒后重试（第 1/3 次）'],
+    ['You still have at least 12.5% quota remaining. Unused quota won\'t carry over.', '你还有至少 12.5% 的配额。未用完的配额不会结转。'],
   ].map(([english, expected]) => ({ english, expected, node: new TextNode(english) }));
   const quotedQuotaNotice = new Element('div', [new TextNode(quotaNotices[2].english)], { 'data-testid': 'user-message' });
   const body = new Element('div', [label,missing,settingsName,browserDescription,shortcutName,sidebarButton,browserSearch,
@@ -226,7 +238,7 @@ for (const [hostname,expected] of [
     chromeImport, apiKeyInput, restrictedFolders, automationMode, ...unrelatedText,
     settingsSearch, apiKeysSection, quotedApiKeySubtitle, forkProtectedContent, forkBanner, quotedQuotaNotice,
     openSettings, quotedSeason, quotedEnvironment, credentialInput, ...settingsLabels.map(({ element }) => element),
-    credentialRow, credentialScope,
+    credentialRow, credentialScope, confirmationResponse,
     ...quotaNotices.map(({ node }) => new Element('div', [node], { role: 'tooltip' }))]);
   const showContextMenu=()=>{};
   let onMutation;
@@ -325,6 +337,11 @@ for (const [hostname,expected] of [
   assert.equal(credentialName.textContent, 'Network secrets');
   assert.equal(credentialFormat.textContent, 'Custom Header');
   assert.equal(credentialScope.textContent, 'Settings');
+  assert.equal(confirmationLoading.textContent, translated ? '正在核验操作…' : 'Verifying action…');
+  assert.equal(confirmationUnavailable.textContent, translated ? '无法预览操作目标，因此无法允许此操作。' : 'Target preview unavailable. This action can’t be allowed.');
+  assert.equal(confirmationButton.textContent, translated ? '我来输入' : 'I’ll enter it');
+  assert.equal(confirmationValue.textContent, 'Action denied.');
+  assert.equal(confirmationNote.textContent, 'Action denied.');
   assert.equal(rotateCredential.getAttribute('aria-label'), translated ? '替换 Network secrets' : 'Replace Network secrets');
   if (translated) {
     const renamed = 'Terminal,  Release #2';

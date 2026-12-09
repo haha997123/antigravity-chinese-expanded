@@ -12,6 +12,7 @@ const SUPPORTED_VERSIONS = ['2.32.1', '2.32.2', '2.33.0', '2.34.0', '2.35.1', '2
 const PATCH_MARKER = 'ANTIGRAVITY CHINESE LOCALIZATION PATCH';
 const UI_PATCH_MARKER = '// ANTIGRAVITY CHINESE UI-ONLY PATCH';
 const EXPECTED_MODULES = ['preload', 'main', 'menu', 'tray', 'updater', 'provisionSplash', 'ipcHandlers'];
+const REMOTE_DISCONNECTED_MODULE = 'dist/remote/disconnectedPage.js';
 
 function requireWindows() {
   if (process.platform !== 'win32') throw new Error(`本补丁仅支持 Windows Antigravity ${SUPPORTED_VERSIONS.join(' / ')}。`);
@@ -165,7 +166,7 @@ function verifyRebuiltArchive(asar, baseline, rebuilt) {
     const oldBytes = asar.extractFile(baseline, name.replaceAll('/', path.sep));
     const newBytes = asar.extractFile(rebuilt, name.replaceAll('/', path.sep));
     if (!oldBytes.equals(newBytes)) {
-      if (!EXPECTED_MODULES.some(module => name === 'dist/' + module + '.js')) throw new Error(`非预期的资源变化：${name}`);
+      if (name !== REMOTE_DISCONNECTED_MODULE && !EXPECTED_MODULES.some(module => name === 'dist/' + module + '.js')) throw new Error(`非预期的资源变化：${name}`);
       new vm.Script(newBytes.toString('utf8'), { filename: name });
     }
   }
@@ -568,6 +569,8 @@ try {
         '            const titles = {',
         '                "Requesting your permission in Terminal:": "请求您授权终端操作：",',
         '                "Requesting your permission to open URL:": "请求您授权打开网址：",',
+        '                "Requesting your permission to open site:": "请求您授权打开网站：",',
+        '                "Requesting your permission to download from:": "请求您授权从此处下载：",',
         '                "The agent has questions for you:": "智能体有一些问题需要您回答：",',
         '                "The agent has a question for you:": "智能体有一个问题需要您回答：",',
         '                "Requesting your permission:": "请求您的授权：",',
@@ -604,6 +607,34 @@ try {
       ipcContent = replaceNotificationOnce(ipcContent, notificationAnchor, localizedNotification);
     }
     fs.writeFileSync(ipcPath, ipcContent, 'utf8');
+  }
+
+  // This data: page does not run the localhost renderer translation.
+  const remotePath = path.join(extractedDir, REMOTE_DISCONNECTED_MODULE);
+  if (fs.existsSync(remotePath)) {
+    const remotePage = fs.readFileSync(remotePath, 'utf8');
+    const labels = [
+      ["reconnect: 'Reconnect'", "reconnect: '重新连接'"],
+      ["stop: 'Stop Server'", "stop: '停止服务器'"],
+      ["close: 'Close'", "close: '关闭'"],
+      ["'Restarting…'", "'正在重启…'"],
+      ["'Reconnecting…'", "'正在重新连接…'"],
+      ["'Disconnected'", "'连接已断开'"],
+      ['Restarting the Antigravity server on ${host}…', '正在重启 ${host} 上的 Antigravity 服务器…'],
+      ['Reconnecting to ${host}…', '正在重新连接到 ${host}…'],
+      ['Disconnected from ${host}', '已断开与 ${host} 的连接'],
+      ['This window opens it again once it has started.', '服务器启动后，此窗口会重新打开它。'],
+      ['Its server on ${host} stopped, and its agents with it.', '${host} 上的服务器和智能体已停止。'],
+      ['Agents keep running on ${host}.', '智能体仍在 ${host} 上运行。'],
+      ['Its agents on ${host} stopped with it.', '${host} 上的智能体随服务器一同停止。'],
+      ['Agents keep running on ${host} unless its server stopped.', '只要服务器继续运行，智能体就会在 ${host} 上继续运行。'],
+      ['<html lang="en">', '<html lang="zh-CN">'],
+    ];
+    if (labels.every(([english]) => remotePage.split(english).length === 2)) {
+      let localizedPage = remotePage;
+      for (const [english, chinese] of labels) localizedPage = localizedPage.replace(english, () => chinese);
+      fs.writeFileSync(remotePath, localizedPage, 'utf8');
+    }
   }
 
 
@@ -679,6 +710,8 @@ function buildInjectScript(dict) {
     if (typeof testId === 'string' && testId.startsWith('conversation-group-') && testId !== 'conversation-group-header') return true;
     if (typeof testId === 'string' && testId.startsWith('conversation-project-')) return true;
     if (isCredentialDataElement(element, testId)) return true;
+    if (['computer-confirmation-agent', 'computer-confirmation-message', 'workspace-trust-folder'].includes(testId)) return true;
+    if (element.tagName === 'DD' && hasAncestorTestId(element, 'computer-confirmation-card')) return true;
     if (element.tagName === 'SPAN' && element.getAttribute('class') === 'truncate' &&
         isForkSourceButton(element.parentElement)) return true;
     if (element.tagName === 'H2' && element.parentElement && element.parentElement.getAttribute && element.parentElement.getAttribute('data-testid') === 'conversation-group-header') return true;
@@ -1177,6 +1210,7 @@ function buildInjectScript(dict) {
       rewriteForward(forwardItem);
     }
     function statusText(text) {
+      if (text.trim().startsWith('Model unavailable, retrying')) return translateText(text);
       const fixedStatuses = new Set(['Working', 'Thinking', 'Done', 'Ran command', 'Running command', 'Waiting for your answer', 'Waiting for your approval', 'Waiting for you to approve computer app access', 'Waiting for you to confirm a sensitive action', 'Waiting for approval to grant administrator access']);
       if (fixedStatuses.has(text.trim()) && normalizedDict[text.trim()]) return normalizedDict[text.trim()];
       // A known task label from the reported screenshot; never applied to commands or output.
@@ -1308,6 +1342,25 @@ function buildInjectScript(dict) {
       if (!translated || translated === text || !nodes.length) return;
       if (nodes[0].textContent !== translated) nodes[0].textContent = translated;
       for (const node of nodes.slice(1)) if (node.textContent) node.textContent = '';
+    }
+    const computerConfirmationLabels = new Set([
+      'Confirmation', 'Verifying action…', 'Action allowed.', 'Action denied.', 'Action dismissed.',
+      'This request is no longer available.', 'Target preview unavailable. This action can’t be allowed.',
+      'This action can’t be allowed.', 'Open the desktop app to review and allow this action.',
+      'Enter credentials directly in the app, then reply in chat.', 'I’ll enter it', 'Dismiss', 'Deny', 'Allow',
+    ]);
+    for (const card of document.querySelectorAll('[data-testid="computer-confirmation-card"]')) {
+      if (!card.hasAttribute('data-permission-surface') || protectedUi(card)) continue;
+      for (const text of card.querySelectorAll('p, span, button')) {
+        if (text.childNodes.length !== 1 || text.childNodes[0].nodeType !== Node.TEXT_NODE ||
+            !computerConfirmationLabels.has(text.textContent)) continue;
+        const node = text.childNodes[0];
+        let protectedData = false;
+        for (let element = text; element !== card; element = element.parentElement) {
+          if (isPluginNameElement(element) || isExcludedElement(element)) { protectedData = true; break; }
+        }
+        if (!protectedData && normalizedDict[node.textContent]) node.textContent = normalizedDict[node.textContent];
+      }
     }
     const fixedRoots = ['code-block-preview-toggle', 'code-block-preview-button', 'code-block-raw-button', 'cos-canvas-label', 'computer-permissions-card', 'computer-permissions-relaunch', 'computer-permissions-continue', 'ask-question-collapse-button', 'ask-question-dismiss-button', 'cleared-step-notice'];
     for (const root of document.querySelectorAll(fixedRoots.map(id => '[data-testid="' + id + '"]').join(', '))) fixedLeaves(root);
@@ -1461,6 +1514,13 @@ function buildInjectScript(dict) {
     if (shortQuotaReset) return (shortQuotaReset[1] === 'this model' ? '此模型' : shortQuotaReset[1] + ' ') + '的配额将于 ' + formatUiDate(shortQuotaReset[2]) + '重置。';
     const quotaReachedNotice = normalizedText.match(/^Your quota for (.+?) has been reached\\.( Switch to another available model to continue\\.)?$/);
     if (quotaReachedNotice) return (quotaReachedNotice[1] === 'this model' ? '此模型' : quotaReachedNotice[1] + ' ') + '的配额已用尽。' + (quotaReachedNotice[2] ? '请切换到其他可用模型以继续。' : '');
+    const remainingQuota = normalizedText.match(/^You still have at least (\\d+(?:\\.\\d+)?)% quota remaining\\. Unused quota won't carry over\\.$/);
+    if (remainingQuota) return '你还有至少 ' + remainingQuota[1] + '% 的配额。未用完的配额不会结转。';
+    const modelRetry = normalizedText.match(/^Model unavailable, retrying(?: in (\\d+)s)?(?: \\(attempt (\\d+)\\/(\\d+)\\))?$/);
+    if (modelRetry) {
+      return '模型暂不可用，' + (modelRetry[1] ? '将在 ' + modelRetry[1] + ' 秒后重试' : '正在重试') +
+        (modelRetry[2] ? '（第 ' + modelRetry[2] + '/' + modelRetry[3] + ' 次）' : '');
+    }
     const hourlyQuotaTitle = normalizedText.match(/^(\\d+)-hour usage limit reached$/);
     if (hourlyQuotaTitle) return '已达到 ' + hourlyQuotaTitle[1] + ' 小时用量上限';
     const hourlyQuotaNotice = normalizedText.match(/^Your (\\d+)-hour usage limit has been reached\\.(?: It will refresh on (.+)\\.)?$/);
