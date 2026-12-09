@@ -883,6 +883,7 @@ function buildInjectScript(dict) {
     const placeholderEnglish = '(tell the agent what to do instead)';
     const placeholderChinese = normalizedDict[placeholderEnglish];
     const optionLabels = new Set();
+    const footerTooltipIds = new Set();
     function normalized(node) { return node.textContent.replace(/\\s+/g, ' ').trim(); }
     function replaceLabel(element, translated) {
       const leaves = [];
@@ -926,29 +927,74 @@ function buildInjectScript(dict) {
       if (!card) continue;
       // Update the fixed placeholder only, never the user's input value.
       if (placeholderChinese && placeholder !== placeholderChinese) input.setAttribute('placeholder', placeholderChinese);
+      const noLabel = input.previousElementSibling;
+      if (noLabel?.tagName === 'SPAN' && noLabel.childNodes.length === 1 &&
+          noLabel.childNodes[0].nodeType === Node.TEXT_NODE && noLabel.textContent === 'No' && normalizedDict.No) {
+        noLabel.childNodes[0].textContent = normalizedDict.No;
+      }
       for (const header of card.querySelectorAll('[data-testid="ask-question-header-text"]')) {
         for (const label of header.querySelectorAll('span')) {
           const classes = (label.getAttribute('class') || '').split(/\\s+/);
-          if (label.getAttribute('data-testid') === 'permission-app-header' || !['font-medium', 'text-foreground', 'min-w-0', 'break-words'].every(name => classes.includes(name))) continue;
+          const isPermissionTitle = label.getAttribute('data-testid') === 'permission-title';
+          if (!isPermissionTitle && (label.getAttribute('data-testid') === 'permission-app-header' ||
+              !['font-medium', 'text-foreground', 'min-w-0', 'break-words'].every(name => classes.includes(name)))) continue;
           const source = normalized(label);
           if (!/^(Allow |Save rule to always allow )/.test(source)) continue;
           const translated = translateText(source);
           if (translated !== null && translated !== source) replaceLabel(label, translated);
+          else if (isPermissionTitle && label.parentElement?.getAttribute('data-command-plugin-state') === 'settled' &&
+              !header.querySelector('[data-testid="permission-app-header"]') &&
+              label.childNodes.length === 1 && label.childNodes[0].nodeType === Node.TEXT_NODE) {
+            const title = label.childNodes[0];
+            const prompt = title.textContent.match(/^(Allow|Save rule to always allow) ([\\s\\S]+)\\?$/);
+            if (prompt) title.textContent = (prompt[1] === 'Allow' ? '允许 ' : '保存规则以始终允许 ') + prompt[2] + ' 吗？';
+          }
         }
       }
       for (const label of card.querySelectorAll('[data-testid="ask-question-option-text"]')) {
         const source = normalized(label);
-        const translated = translateText(source);
+        const translated = normalizedDict[source] ?? translateText(source);
         optionLabels.add(source);
         if (translated !== null) optionLabels.add(translated);
         if (translated !== null && translated !== source) replaceLabel(label, translated);
       }
-      for (const button of card.querySelectorAll('[data-testid="interaction-skip-button"], [data-testid="interaction-continue-button"]')) translateLeaves(button);
+      for (const button of card.querySelectorAll('[data-testid="interaction-skip-button"], [data-testid="interaction-continue-button"]')) {
+        translateLeaves(button);
+        const id = button.getAttribute('data-tooltip-id');
+        if (id) footerTooltipIds.add(id);
+      }
+    }
+    if (footerTooltipIds.size) {
+      for (const tooltip of document.querySelectorAll('[role="tooltip"]')) {
+        if (!footerTooltipIds.has(tooltip.getAttribute('id')) || isInExcludedZone(tooltip)) continue;
+        const source = tooltip.textContent;
+        const action = source.match(/^(Submit|Continue) \\(([^()]+)\\)$/);
+        const skip = source.match(/^Skip \\(([^()]+)\\), Skip All \\(([^()]+)\\)$/);
+        if (action) replaceLabel(tooltip, normalizedDict[action[1]] + '（' + action[2] + '）');
+        if (skip) replaceLabel(tooltip, '跳过（' + skip[1] + '），全部跳过（' + skip[2] + '）');
+      }
+    }
+    for (const card of document.querySelectorAll('[data-testid="inline-permission-card"]')) {
+      if (!card.hasAttribute('data-permission-action') || !card.hasAttribute('data-permission-surface') ||
+          hasAncestorTestId(card, 'user-message') || hasAncestorTestId(card, 'live-user-turn') ||
+          card.closest('pre, code, textarea, [contenteditable="true"]')) continue;
+      for (const badge of card.querySelectorAll('[data-testid="inline-permission-badge"]')) translateLeaves(badge);
+      for (const group of card.querySelectorAll('[aria-label="Permission decision"]')) {
+        group.setAttribute('aria-label', normalizedDict['Permission decision']);
+      }
+      for (const button of card.querySelectorAll('button[data-decision-row]')) {
+        const id = button.getAttribute('data-testid') ?? '';
+        if (!id.startsWith('inline-permission-scope-') && id !== 'inline-permission-deny') continue;
+        const label = button.querySelector('span.break-words.min-w-0');
+        const source = label && normalized(label);
+        const translated = source && normalizedDict[source];
+        if (translated && translated !== source) replaceLabel(label, translated);
+      }
     }
     if (optionLabels.size) {
       for (const label of document.querySelectorAll('[data-testid="ask-question-option-hover-card"]')) {
         const source = normalized(label);
-        const translated = translateText(source);
+        const translated = normalizedDict[source] ?? translateText(source);
         if (translated !== null && translated !== source && (optionLabels.has(source) || optionLabels.has(translated))) replaceLabel(label, translated);
       }
     }
@@ -1131,7 +1177,7 @@ function buildInjectScript(dict) {
       rewriteForward(forwardItem);
     }
     function statusText(text) {
-      const fixedStatuses = new Set(['Working', 'Thinking', 'Done', 'Ran command', 'Running command', 'Waiting for your answer', 'Waiting for your approval']);
+      const fixedStatuses = new Set(['Working', 'Thinking', 'Done', 'Ran command', 'Running command', 'Waiting for your answer', 'Waiting for your approval', 'Waiting for you to approve computer app access', 'Waiting for you to confirm a sensitive action', 'Waiting for approval to grant administrator access']);
       if (fixedStatuses.has(text.trim()) && normalizedDict[text.trim()]) return normalizedDict[text.trim()];
       // A known task label from the reported screenshot; never applied to commands or output.
       if (text.trim() === 'Running run final video composition') return '正在运行最终视频合成';

@@ -4927,5 +4927,16 @@
   "Enable AI credit overages": "启用 AI 积分超额使用",
   "Windows Subsystem for Linux": "适用于 Linux 的 Windows 子系统",
   "Build With Google plugins": "Build with Google 插件",
-  "Manage hooks": "管理钩子"
+  "Manage hooks": "管理钩子",
+  "Yes, allow for this task": "是，仅允许本次任务",
+  "Yes, allow for this conversation": "是，仅允许此会话",
+  "Yes, allow in this conversation": "是，在此会话中允许",
+  "Yes, always allow in this project": "是，在此项目中始终允许",
+  "Yes, always allow": "是，始终允许",
+  "Waiting for your approval": "等待你的批准",
+  "Waiting for you to approve computer app access": "等待你批准访问电脑应用",
+  "Waiting for you to confirm a sensitive action": "等待你确认敏感操作",
+  "Waiting for approval to grant administrator access": "等待批准管理员访问权限",
+  "Permission": "权限",
+  "Permission decision": "权限决定"
 }

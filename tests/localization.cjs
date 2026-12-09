@@ -610,11 +610,36 @@ function scenario(hostname) {
   const onceOption=new TextNode('Yes, allow this time');
   const conversationOption=new TextNode('Yes, and always allow in this conversation');
   const permissionInput=new Element('textarea',[],{'data-testid':'ask-question-writein',placeholder:'(tell the agent what to do instead)'});permissionInput.value='Do not run anything';
+  const permissionNo = new Element('span', [new TextNode('No')]);
+  const permissionWriteIn = new Element('div', [permissionNo, permissionInput], { class: 'flex gap-1 flex-1 min-w-0 items-baseline' });
+  const directPermissionTitle = new TextNode('Allow check installed runtimes and scratch dir?');
+  const directPermissionHeader = new Element('div', [
+    new Element('div', [new Element('span', [directPermissionTitle], { 'data-testid': 'permission-title' })], { 'data-command-plugin-state': 'settled' }),
+  ], { 'data-testid': 'ask-question-header-text' });
+  const alternateOption = new TextNode('Yes, allow for this task');
+  const globalOption = new TextNode('Yes, and always allow');
+  const skipButton = new Element('button', [new TextNode('Skip')], { 'data-testid': 'interaction-skip-button', 'data-tooltip-id': 'fixture-skip' });
+  const submitHint = new Element('div', [new TextNode('Submit (↵)')], { role: 'tooltip', id: 'fixture-submit' });
+  const skipHint = new Element('div', [new TextNode('Skip (Esc), Skip All (Ctrl+Esc)')], { role: 'tooltip', id: 'fixture-skip' });
+  const unrelatedSubmitHint = new Element('div', [new TextNode('Submit (↵)')], { role: 'tooltip', id: 'unrelated' });
+  const inlineName = new Element('span', [new TextNode('Permission')], { 'data-testid': 'permission-app-header' });
+  const inlineBadge = new Element('span', [new TextNode('Permission')], { 'data-testid': 'inline-permission-badge' });
+  const inlineYes = new Element('span', [new TextNode('Yes, always allow in this project')], { class: 'break-words min-w-0' });
+  const inlineChoice = new Element('button', [inlineYes], { 'data-testid': 'inline-permission-scope-example', 'data-decision-row': 'true', 'data-chosen': 'true' });
+  const inlineDeny = new Element('span', [new TextNode('Deny')], { class: 'break-words min-w-0' });
+  const inlineDecision = new Element('div', [inlineChoice, new Element('button', [inlineDeny], { 'data-testid': 'inline-permission-deny', 'data-decision-row': 'true' })], { role: 'group', 'aria-label': 'Permission decision' });
+  const inlinePermission = new Element('div', [inlineName, inlineBadge, inlineDecision], {
+    'data-testid': 'inline-permission-card', 'data-permission-action': 'command', 'data-permission-surface': 'test',
+  });
   const permissionTarget=new Element('textarea',[],{'data-testid':'permission-target-editor'});permissionTarget.value='node private-script.js';
   const permissionRawCommand=new TextNode('Run');
   const permissionSelection=new Element('input',[],{type:'radio',value:'1',checked:'checked','data-permission-scope':'once'});
   const permissionSubmit=new TextNode('Submit');
-  const permissionCard=new Element('div',[permissionHeader,new Element('div',[onceOption],{'data-testid':'ask-question-option-text'}),new Element('div',[conversationOption],{'data-testid':'ask-question-option-text'}),permissionSelection,new Element('pre',[permissionRawCommand]),permissionTarget,permissionInput,new Element('button',[permissionSubmit],{'data-testid':'interaction-continue-button'})],{class:'outline-none flex flex-col no-focus-ring no-focus-agent-input'});
+  const permissionCard=new Element('div',[permissionHeader,new Element('div',[onceOption],{'data-testid':'ask-question-option-text'}),new Element('div',[conversationOption],{'data-testid':'ask-question-option-text'}),permissionSelection,new Element('pre',[permissionRawCommand]),permissionTarget,permissionWriteIn,directPermissionHeader,
+    new Element('div',[alternateOption],{'data-testid':'ask-question-option-text'}),
+    new Element('div',[globalOption],{'data-testid':'ask-question-option-text'}),
+    skipButton,new Element('button',[permissionSubmit],{'data-testid':'interaction-continue-button','data-tooltip-id':'fixture-submit'}),
+    inlinePermission],{class:'outline-none flex flex-col no-focus-ring no-focus-agent-input'});
   const genericQuestionLabel=new TextNode('Yes, allow this time');
   const genericQuestionInput=new Element('textarea',[],{'data-testid':'ask-question-writein',placeholder:'Other (write your answer)'});
   const genericQuestionCard=new Element('div',[new Element('div',[genericQuestionLabel],{'data-testid':'ask-question-option-text'}),genericQuestionInput],{class:'outline-none flex flex-col no-focus-ring no-focus-agent-input'});
@@ -723,7 +748,7 @@ function scenario(hostname) {
   const hiddenTerminal=new Element('pre',[new Element('div',[hiddenLineMarker,rawTerminalText])],{class:'max-h-[300px] overflow-auto whitespace-pre-wrap break-words px-3 py-2 font-mono text-sm'});
   const hiddenAgentUi=new Element('div',[mcpUiError,hiddenToolbar,hiddenToolHeader,noPrefixHeader,toolWaitLabel,new Element('pre',[toolCodeText]),form,multiModelButton,customModelButton,hiddenTerminal,new Element('p',[hiddenBodyText])],{'data-testid':'agent-response'});
   const hiddenTestFixture=new Element('div',[hiddenAgentUi,newBadgeFixture,new Element('div',[hiddenUserText],{'data-testid':'user-message'})]);
-  const body=new Element('body',[runtimeUiFixture,hiddenTestFixture,settings,identical,greeting,alternateGreeting,selector,projectDescription,automationNotice,creationNotice,lateCreationNotice,advancedDescription,feedbackType,customizationsEmpty,quotaEmpty,modelNotice,modelUnavailable,viewPlans,noticeFixturesContainer,quotaDetail,quotaPercent,splitQuotaPercent,availableCredits,feedbackDescription,feedbackIdentity,inheritedTooltip,skillRow,additionalContainer,promptContainer,planPrefix,planName,planCombined,eligibility,pluginCard,emptyContainer,standalonePermissionAppHeader,permissionAgentWrapper,protectedUserWrapper,new Element('div',[userText],{'data-testid':'user-message'}),new Element('div',[agentText],{'data-testid':'agent-response'}),new Element('pre',[codeText]),new Element('div',[userSearchText],{'data-testid':'user-message'}),new Element('div',[agentSearchText],{'data-testid':'agent-response'}),input]);
+  const body=new Element('body',[runtimeUiFixture,hiddenTestFixture,settings,identical,greeting,alternateGreeting,selector,projectDescription,automationNotice,creationNotice,lateCreationNotice,advancedDescription,feedbackType,customizationsEmpty,quotaEmpty,modelNotice,modelUnavailable,viewPlans,noticeFixturesContainer,quotaDetail,quotaPercent,splitQuotaPercent,availableCredits,feedbackDescription,feedbackIdentity,inheritedTooltip,skillRow,additionalContainer,promptContainer,planPrefix,planName,planCombined,eligibility,pluginCard,emptyContainer,standalonePermissionAppHeader,permissionAgentWrapper,submitHint,skipHint,unrelatedSubmitHint,protectedUserWrapper,new Element('div',[userText],{'data-testid':'user-message'}),new Element('div',[agentText],{'data-testid':'agent-response'}),new Element('pre',[codeText]),new Element('div',[userSearchText],{'data-testid':'user-message'}),new Element('div',[agentSearchText],{'data-testid':'agent-response'}),input]);
   const observers=[];
   class Observer {constructor(callback){this.callback=callback;observers.push(this);}observe(){}disconnect(){}}
   const sentContextMenus=[];
@@ -1042,6 +1067,20 @@ function scenario(hostname) {
     assert.equal(standalonePermissionAppName.textContent,'Science');
     assert.deepEqual(permissionSelection.attributes,{type:'radio',value:'1',checked:'checked','data-permission-scope':'once'});
     assert.equal(permissionSubmit.textContent,'提交');
+    assert.equal(permissionNo.textContent, '否');
+    assert.equal(directPermissionTitle.textContent, '允许 check installed runtimes and scratch dir 吗？');
+    assert.equal(alternateOption.textContent, '是，仅允许本次任务');
+    assert.equal(globalOption.textContent, '是，并始终允许');
+    assert.equal(skipButton.textContent, '跳过');
+    assert.equal(submitHint.textContent, '提交（↵）');
+    assert.equal(skipHint.textContent, '跳过（Esc），全部跳过（Ctrl+Esc）');
+    assert.equal(unrelatedSubmitHint.textContent, 'Submit (↵)');
+    assert.equal(inlineBadge.textContent, '权限');
+    assert.equal(inlineName.textContent, 'Permission');
+    assert.equal(inlineDecision.getAttribute('aria-label'), '权限决定');
+    assert.equal(inlineYes.textContent, '是，在此项目中始终允许');
+    assert.equal(inlineDeny.textContent, '拒绝');
+    assert.equal(inlineChoice.getAttribute('data-chosen'), 'true');
     assert.equal(genericQuestionLabel.textContent,'Yes, allow this time');
     assert.equal(genericQuestionInput.getAttribute('placeholder'),'Other (write your answer)');
     assert.equal(userQuestionLabel.textContent,'Yes, allow this time');

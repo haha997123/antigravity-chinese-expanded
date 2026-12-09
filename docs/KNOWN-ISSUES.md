@@ -57,6 +57,8 @@
 | 2.39.0 权限预设、应用通知、外观及浏览器服务残留英文 | 实际前端提供 `From settings`、`Notification settings`、`Seasonal touches`、`Small holiday details through Jan 1`、`Browser actuation rules`。补译这些文案，并按原文的月份、日期和可选年份渲染截止日期。还核对听写、WSL、AI 积分和设置中的大小写变体。 | localization 覆盖截图原文、变动日期、无效日期以及相同聊天正文、代码和外部页面。 |
 | 2.39.0 环境窗的说明、列表和表单夹杂英文 | 补译 `Network secrets`、`Environment variables`、全局和项目级空状态、`+ Add secret`、`+ Add variable`、新增和替换表单及校验。显示的凭据名称、项目名称、插件标签、认证格式标识、主机名和输入值均按数据保留。 | localization 核对显示名与固定标题同名的情况、操作的无障碍标签、表单值及正文保护。凭据填写、保存和错误分支以打包资源与模拟验证为准。 |
 
+| 2.39.0 使用「请求审核」时，权限卡可能有中英混排 | v1.2.11 补上拒绝选项 `No`、`Submit (…)` / `Skip (…), Skip All (…)` 悬浮提示、会话或任务范围的五条允许选项，以及内嵌权限卡的 `Permission`、`Permission decision` 和等待审批状态。普通工具请求的 `Allow <操作说明>?` 只翻译框架，保留操作说明。 | 静态核对实际卡片结构和回归模拟覆盖确认、拒绝、快捷键、等待状态、插件名称、命令、作用域和输入值。未切换本机信任设置或提交授权。 |
+
 ## 验证边界与剩余限制
 
 - Windows 2.39.0 的 v1.2.9 离线 ZIP 在 Windows x64 上验证 `install.cmd`、重复安装、`restore.cmd` 和拒绝 2.38.0 原版。测试 PATH 无系统 Node.js/npm。还原 ASAR 与 2.39.0 原版逐字节一致，两个原生程序和 378 个外置文件的 SHA-256 均一致。2026-12-09 用同一离线包应用到本机，补丁 ASAR SHA-256 为 `cc64686f696e882c76288249dd5e284131e4d02c115cd54ccf91c5615b40542f`，同版本原版和校验记录留在安装目录。通过桌面「反重力」重启并检查主页、侧栏、设置及搜索框。
