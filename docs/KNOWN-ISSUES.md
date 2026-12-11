@@ -71,6 +71,9 @@
 
 ## 验证边界与剩余限制
 
+- v1.2.14 在 Windows x64 上用 2.39.0 官方原版测试完整 ZIP 的离线安装、重复安装和逐字节还原。补丁 ASAR 的 SHA-256 为 `fee9caccac32ecd1b626d56eab742a4ae1ed5d0ba3d1fab3334d59b52bc515e8`。两个原生程序及 378 项外置资源哈希一致。本机抽查 Context7、Chrome DevTools 技能弹窗的标题和正文、Flutter 规则与智能体摘要，命令和名称保留原文。
+- [Windows 2.39.0 v1.2.14](https://github.com/haha997123/antigravity-chinese-expanded/releases/tag/v1.2.14-ag2.39.0) 已公开发布。匿名回下载的 ZIP SHA-256 为 `66d45be7c8e16e76b3784d17e020a1161ceee4863fb7ac68b93d431ba75db901`，与本机构建及公开校验文件一致。核对发行标签及包内源码提交 `9600a663e820164f39c466eca1fef247ae060e18`，包内 30 个源码和 89 个运行时文件通过校验，其他八个客户端版本的 ZIP 和校验附件仍可公开下载。
+
 - v1.2.13 用 Windows x64 和官方 2.39.0 原版，在 PATH 无系统 Node.js/npm 时从完整 ZIP 运行 install.cmd、重复安装和 restore.cmd。两次安装得到 ASAR SHA-256 `181256a771358e30710d0b86e2e3c5bc5d2c18ea11c49e794d695631bb050b64`，还原等于原版，378 项外置资源与两份原生程序哈希一致。应用本机后实查模型菜单、Firebase 技能说明、规则摘要、智能体说明与 Token 用量标签。
 - [Windows 2.39.0 v1.2.13](https://github.com/haha997123/antigravity-chinese-expanded/releases/tag/v1.2.13-ag2.39.0) 已公开。匿名回下载的 ZIP SHA-256 为 `959b0c8fdf7f468fe208503f11a6268ccebb43e1a3869f91de1d8ae4c54756cb`，与公开校验文件及本机构建一致。版本、29 个源码文件及 89 个运行时文件验证通过，包内提交和发行标签均为 `6d5f4f0aff340f1c993f3a680d387522eb4297a7`。其他八个客户端版本的安装包及校验附件均可下载。
 
