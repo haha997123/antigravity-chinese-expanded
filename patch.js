@@ -640,12 +640,13 @@ try {
 
 }
 
-function buildInjectScript(dict) {
+function buildInjectScript(dict, documentTranslations = require('./features/plugin-document-translations.json')) {
   return `
 // ==================== ANTIGRAVITY CHINESE LOCALIZATION PATCH ====================
 (function() {
   if (window.location.protocol !== 'https:' || !['127.0.0.1', 'localhost'].includes(window.location.hostname)) return;
   const dictionary = ${JSON.stringify(dict, null, 2)};
+  const documentTranslations = ${JSON.stringify(documentTranslations)};
 
   // Pre-normalize dictionary keys for whitespace robustness
   const preservedAutomationNames = new WeakSet();
@@ -742,21 +743,6 @@ function buildInjectScript(dict) {
     return element.tagName === 'SPAN' && element.getAttribute('aria-hidden') === 'true' &&
       element.matches('.text-sm.truncate') &&
       element.parentElement?.getAttribute('data-testid') === 'selected-agent-chip';
-  }
-
-  function translateAgentDisplayName(element) {
-    const id = element.getAttribute('data-testid');
-    const isFirebaseAgentRow = id === 'doc-row-title' && element.closest('[data-testid="plugin-detail"]')
-      ?.querySelector('h1.text-xl.font-medium.tracking-tight.leading-tight.text-foreground.truncate.min-w-0')
-      ?.textContent === 'Firebase';
-    if (!(id === 'agent-selector-option' || id === 'agent-selector-label' ||
-          isSelectedAgentName(element) || isFirebaseAgentRow) || isInExcludedZone(element.parentElement)) return;
-    const name = element.childNodes[0];
-    if (element.childNodes.length === 1 && name.nodeType === Node.TEXT_NODE &&
-        name.textContent === 'firestore-rules-author') {
-      // The selector still reads the upstream ID from its own model. Keep it visible for lookup.
-      name.textContent = 'Firestore 规则编写助手（firestore-rules-author）';
-    }
   }
 
   function isPluginNameElement(element) {
@@ -862,7 +848,7 @@ function buildInjectScript(dict) {
   }
 
   function translateComposedDescription(element) {
-    if (isInExcludedZone(element)) return;
+    if (isInExcludedZone(element) || findPluginDocument(element)) return;
     if (translateProjectDeleteDescription(element)) return;
     if (element.tagName === 'DIV' && element.matches('.text-sm.text-muted-foreground.leading-relaxed') &&
         hasAncestorTestId(element, 'api-keys-section') && element.childNodes.length === 3) {
@@ -1966,9 +1952,56 @@ function buildInjectScript(dict) {
     return themeColors[color] + (isPicker ? '取色器' : '');
   }
 
+  const translatedPluginDocuments = new Set(documentTranslations.documents);
+  const observedDocumentText = new WeakMap();
+
+  function findPluginDocument(element) {
+    if (!element) return null;
+    const root = element.closest?.('[data-markdown-root]');
+    const viewport = root?.parentElement;
+    const modal = viewport?.parentElement;
+    if (viewport?.matches('div.overflow-y-auto.scrollbar-none.flex-1.min-h-0') &&
+        modal?.getAttribute('data-testid') === 'doc-row-modal') return modal;
+    return null;
+  }
+
+  function pluginDocumentName(modal) {
+    const dialog = modal.closest('.agy-dialog');
+    const titleId = dialog?.getAttribute('aria-labelledby');
+    if (!titleId) return '';
+    const title = Array.from(dialog.querySelectorAll('[id]')).find(element => element.id === titleId);
+    return title?.textContent.trim().split(/[\\\\/]/).pop() || '';
+  }
+
+  function translatePluginDocumentText(node, modal) {
+    const raw = node.textContent;
+    const key = raw.replace(/\\s+/g, ' ').trim();
+    const entries = documentTranslations.texts[key.length];
+    if (!entries || observedDocumentText.get(node) === raw ||
+        node.parentElement.closest('a, button, code, pre, kbd, samp, textarea, svg, [contenteditable="true"]') ||
+        !translatedPluginDocuments.has(pluginDocumentName(modal)) || !globalThis.crypto?.subtle) return;
+    observedDocumentText.set(node, raw);
+    // Source fingerprints keep the upstream Markdown outside the patch.
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)).then(bytes => {
+      const hash = Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
+      const translation = entries[hash];
+      if (translation && node.textContent === raw && !isInExcludedZone(node) &&
+          findPluginDocument(node.parentElement) === modal) {
+        const localized = raw.match(/^\\s*/)[0] + translation + raw.match(/\\s*$/)[0];
+        observedDocumentText.set(node, localized);
+        node.textContent = localized;
+      }
+    }).catch(() => {});
+  }
+
   function translateNode(node) {
     if (node.nodeType === Node.TEXT_NODE) {
       if (isInExcludedZone(node)) return;
+      const documentModal = findPluginDocument(node.parentElement);
+      if (documentModal) {
+        translatePluginDocumentText(node, documentModal);
+        return;
+      }
       if (node.textContent === 'restore_page' && translateRestorePageIcon(node)) return;
       if (node.parentElement?.getAttribute('data-testid') === 'find-bar-match-count') {
         const count = node.textContent.match(/^(\\d+) of (\\d+\\+?)$/);
@@ -1988,9 +2021,13 @@ function buildInjectScript(dict) {
         node.textContent = translated;
       }
     } else if (node.nodeType === Node.ELEMENT_NODE) {
-      translateAgentDisplayName(node);
       if (isPluginNameElement(node)) {
         translateFeaturedPluginStatus(node);
+        return;
+      }
+      const documentModal = findPluginDocument(node);
+      if (documentModal) {
+        for (const child of node.childNodes) translateNode(child);
         return;
       }
       translateAutomationNotice(node);
@@ -2049,7 +2086,6 @@ function buildInjectScript(dict) {
   function translateComposedAncestors(node) {
     let element = node && node.nodeType === Node.ELEMENT_NODE ? node : node && node.parentElement;
     for (let depth = 0; element && depth < 8; depth++, element = element.parentElement) {
-      translateAgentDisplayName(element);
       if (isInExcludedZone(element)) return;
       translateAutomationNotice(element);
       translateComposedDescription(element);
@@ -2063,7 +2099,6 @@ function buildInjectScript(dict) {
           translateComposedAncestors(mutation.target);
           for (let node of mutation.addedNodes) {
             translateFeaturedPluginStatus(node);
-            if (node.nodeType === Node.ELEMENT_NODE) translateAgentDisplayName(node);
             if (!isInExcludedZone(node)) {
               translateNode(node);
             }

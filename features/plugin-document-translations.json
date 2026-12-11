@@ -1,0 +1,576 @@
+{
+  "documents": [
+    "a11y-agent",
+    "a11y-debugging",
+    "a11y_agent",
+    "accidental-data-loss-prevention",
+    "android-cli",
+    "android-cli-plugin",
+    "bigquery-ai-ml",
+    "bigquery-bigframes",
+    "bigquery-data-transfer-service",
+    "bigquery-graph-author",
+    "bigquery-graph-query",
+    "bigquery-observability",
+    "bigquery-optimization",
+    "bigquery-troubleshooting",
+    "bigtable-basics",
+    "building-data-apps",
+    "chrome-devtools",
+    "chrome-extensions",
+    "cloud-databases-onboarding",
+    "compose-preview",
+    "connecting-looker-to-bigquery",
+    "context7-mcp",
+    "cookie-debugging",
+    "creating-looker-dashboard",
+    "creating-lookml-model",
+    "curate-context",
+    "daily-standup",
+    "dak-setup",
+    "dart-add-unit-test",
+    "dart-build-cli-app",
+    "dart-collect-coverage",
+    "dart-fix-runtime-errors",
+    "dart-generate-test-mocks",
+    "dart-migrate-to-checks-package",
+    "dart-resolve-package-conflicts",
+    "dart-run-static-analysis",
+    "dart-setup-ffi-assets",
+    "dart-use-doc-examples",
+    "dart-use-ffigen",
+    "dart-use-path-package",
+    "dart-use-pattern-matching",
+    "dart-use-primary-constructors",
+    "dart-write-documentation",
+    "data-autocleaning",
+    "dataform-bigquery",
+    "dbt-bigquery",
+    "debug-optimize-lcp",
+    "device-hub",
+    "discover-assets",
+    "enforcing-resource-attribution",
+    "exploring-data-for-looker",
+    "federate-lakehouse-catalog",
+    "figma-3d-transforms",
+    "figma-code-connect",
+    "figma-code-workflows",
+    "figma-create-new-file",
+    "figma-design-to-code",
+    "figma-generate-design",
+    "figma-generate-diagram",
+    "figma-generate-library",
+    "figma-generative-plugins",
+    "figma-implement-motion",
+    "figma-shaders",
+    "figma-spec",
+    "figma-swiftui",
+    "figma-use",
+    "figma-use-figjam",
+    "figma-use-motion",
+    "figma-use-slides",
+    "figma-weave-workflows",
+    "finding-google-skills",
+    "flutter-add-integration-test",
+    "flutter-add-widget-preview",
+    "flutter-add-widget-test",
+    "flutter-apply-architecture-best-practices",
+    "flutter-build-responsive-layout",
+    "flutter-fix-layout-issues",
+    "flutter-hot-reload",
+    "flutter-implement-json-serialization",
+    "flutter-setup-declarative-routing",
+    "flutter-setup-localization",
+    "flutter-use-http-package",
+    "flutter_a11y_agent",
+    "gcloud",
+    "gcp-composer-troubleshooting",
+    "gcp-data-pipelines",
+    "gcp-dataflow",
+    "gcp-managed-airflow-dag-authoring",
+    "gcp-managed-airflow-migrations",
+    "gcp-managed-airflow-recommendations",
+    "gcp-managed-spark-upgrades",
+    "gcp-pipeline-orchestration",
+    "gcp-pipeline-resource-provisioning",
+    "gcp-spark",
+    "gcp-spark-observability",
+    "gcp-spark-troubleshooting",
+    "gcs-security-assessment",
+    "google-antigravity-sdk",
+    "google-cloud-discovery",
+    "google-cloud-discovery.md",
+    "google-cloud-recipe-auth",
+    "google-cloud-recipe-onboarding",
+    "google-cloud-storage-basics",
+    "google-cloud-storage-bucket-architect",
+    "google-cloud-storage-fuse",
+    "inspect-in-devtools",
+    "looker-mcp-skill",
+    "looker-performance-optimizer",
+    "lookml-access-grants",
+    "lookml-explore",
+    "lookml-fields",
+    "lookml-liquid",
+    "lookml-model",
+    "lookml-modeling-guidelines",
+    "lookml-refinements",
+    "lookml-sets",
+    "lookml-tests",
+    "lookml-view",
+    "managing-python-dependencies",
+    "memory-leak-debugging",
+    "meshy",
+    "ml-best-practices",
+    "modern-web-guidance",
+    "n8n-agents-official",
+    "n8n-ai-nodes-official",
+    "n8n-binary-and-data-official",
+    "n8n-code-nodes-official",
+    "n8n-credentials-and-security-official",
+    "n8n-data-tables-official",
+    "n8n-debugging-official",
+    "n8n-error-handling-official",
+    "n8n-expressions-official",
+    "n8n-extending-mcp-official",
+    "n8n-loops-official",
+    "n8n-node-configuration-official",
+    "n8n-subworkflows-official",
+    "n8n-workflow-lifecycle-official",
+    "notebook-guidance",
+    "notion-build-my-engineering-wiki",
+    "notion-create-my-team-handbook",
+    "notion-database-designer",
+    "notion-knowledge-capture",
+    "notion-meeting-prep",
+    "notion-organize-my-semester",
+    "notion-plan-marketing-campaigns",
+    "notion-research-documentation",
+    "notion-set-up-my-project",
+    "notion-setup",
+    "notion-spec-to-implementation",
+    "notion-weekly-project-digest",
+    "remote-env-auth",
+    "remote-env-auth.md",
+    "repeat-project",
+    "resolving-mcp-region-configs",
+    "retrieving-developer-knowledge",
+    "schema-mapping",
+    "setting-up-looker-project",
+    "task-decomposition",
+    "troubleshooting",
+    "use-railway",
+    "using-n8n-skills-official",
+    "zapier-connect",
+    "zapier-detect-workflows",
+    "zapier-lifecycle.md",
+    "zapier-lifecycle.mdc",
+    "zapier-quickstart",
+    "zapier-status"
+  ],
+  "texts": {
+    "5": {
+      "1de3df70ddf4faab9d799e3c45ea53c465aae9fccacd7ac77d8e85435828e6dc": "步骤"
+    },
+    "7": {
+      "64d477b113346279451ee9236c44b564c33e82644e05322b8c20ca9c6dcc057b": "注意事项"
+    },
+    "8": {
+      "94ca52c73b4ef7997e6d59ba8bddda569be84d9207fc0a42289a0b4433ef0471": "2. 启动",
+      "437aea62a5bd6ad4762e494c81b88532809a231477c82bdecf6fd6636908b7ab": "目录",
+      "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92": "示例",
+      "2e2d5c5649b718b542fae80e72768b9cfcfea9bcfa51ecc25bf6f3ce532eb5b3": "工作流程"
+    },
+    "9": {
+      "e2073645cb0dbbddb2464dacc4ed2a03923b8e4a4b680245c36c69763766fb40": "操作流程",
+      "12514ad4f7acf28cc4f9e8efeb3beba55120ec10fb91e6396cb0b9204cc3e0be": "投屏"
+    },
+    "10": {
+      "950530f9eff4ad8936aacf8149c1be3db05e736afd3071c9d531ca2d61a48851": "文件，且文件位于",
+      "5020284396590a770bcc5007c0be36717609cf1674f230e58f46dfe2e03dc961": "数据层"
+    },
+    "11": {
+      "2b59190cc5bd4a597383315889e692a5802b1bdefa537c89584527672925586c": "约束",
+      "a75092827958cdac9512f10dfc4074e230b43f5182d05b699d4dd6ddae696bcd": "空安全",
+      "abd1db1af48ef433d2da7200bf24a223e13b4af7f82a2821b973d8dfceb14535": "使用 Railway"
+    },
+    "12": {
+      "aeb0cbde72f88eb3e51e1c2412ef230833cf857ae82a7fb9fcf747f6aba0d143": "何时跳过",
+      "b605350bc00209520b7cd8f546322663356ba630708f71bbf30aead6b3dd608e": "简介",
+      "892936deb638a5b476dacf4908fca0b676a8f2c141a7e0ae220bea30b0035feb": "运行 APK",
+      "8b677efd05f6c2447115a297c78041eef113965b69f41a7a4e0b1c1075d6dbdd": "工具选择"
+    },
+    "13": {
+      "6116686315702983b1d201a2553fbc3bd88b76920edf6839fe178bd8b46914a9": "核心概念",
+      "9874168bd14d20f6fc1df5a8039ea0eefe0daead022f8e592eb12506aa64f263": "任务进度",
+      "7f8c9cb6450ce66384c8093f3aa076cd2fe1d06c37aaee407de576d4ba56f7ba": "编写测试",
+      "24b3ffdf9a9b4a6e8757a908a3d08b20282b4396e9d52410aeb568216a52f342": "查找文档",
+      "865514682d0132abd96594e2eff0ac8d379e16c60c7def0ee5c5f220ed3474ef": "先决条件"
+    },
+    "14": {
+      "753215f79dc6dc9e57e2a85d48ba1ce46b079e3a585f2a3494b4652ab786eb94": "错误处理",
+      "aa2ecf58c92557f91f3b558e4959a59eb8bc942537f6c774df645765e6f8e5ab": "设置流程",
+      "90ac0ba5799f43fd74d6dd460781b4065ecafc04435778ac800c0446756df7f8": "占 LCP 的理想比例",
+      "d97cb5646cf6f183f39c385e90775068bc26489a18363d4f7209e7bd88f3aa45": "常见误区",
+      "b304cd56adc233aa9da1866096a1406777c293eb519bb9cb4386167fd82e3524": "选择工具",
+      "32a12b4257f0567d6d3ea86fc01aa98e561dea135df7761fa262989a7fefb65c": "管理 SDK",
+      "13de039dea77ccae8e89c6fca57100f7140011443917c4f78d9ea8061ab6b56d": "适用场景",
+      "776f790c57ed0bd74b3be067aa3f18508f12ae16d73629ce330e4fc6f58436cd": "收集待同步事项",
+      "517a71c99ba4eccc784408ebc6baa3ab286d0c01a707eadfb0c069ea09860f9e": "收集上下文",
+      "264b1ff4c7d96c0241df6cf8089f46f6189328bac5162646567e8cc47efe4526": "请暂缓建议",
+      "84407c0c261f170d022f7a37185c4a32e8ab5d07c0888fa4da03be9e4c894b51": "连接 Zapier"
+    },
+    "15": {
+      "1e0319ea5e54cd0fe8f0b4f90670b12866a180ac05037b6d822711f9f36247d1": "执行测试",
+      "987f6da9316b0e55906f7c0bb49c5b42ce9983e0a8f777d373c2443cc77eb3e2": "基本指南",
+      "2855d5057b7e25700c12b725e1945e955db1fd82534d79447c212cd10a5c5eb6": "基本原则",
+      "8911decc70042960b1b03984083d6257a40de42992056ca094f086590946d926": "管理技能",
+      "34d7ac729b25096ce13c62e8ee0105c77bca012f38a54e060aff1b07de03443f": "查找来源项目",
+      "50ed54373729ce9ce55744f39f013b3f3ef0fa4a7277457e2e0e2a7bef53515c": "必须遵守的要求"
+    },
+    "16": {
+      "0391738834513631377714d08f048f5c6e71878dfdd3ec6be89ef97a9ab4dd96": "此项目目录下时，执行以下步骤。",
+      "1836c738d55f9a0e97948cc1ffda1bd570021a0ac32821c5569b236ba6b82c3d": "生成模拟对象",
+      "86d9d5ca0c67bcefe5391753ab356235aba94e0ba39d69187b142e9373cfb8ae": "设置依赖",
+      "77dabac9fd5c0db3bca312616815c2a58506a1b45f932aada8480c1b4f6571e6": "语气与开头",
+      "c276e5b78d334d757edb2c04e802e4a189fad8c9b8bf170a86d97fa89271e0d5": "衡量内容",
+      "d396bf442b2c5f4773c0e41c459a1e15113658442e42697d6fc7af384f0ef1c2": "常见原因：",
+      "c27197089289050a05a390ab75e6956fd8f499d53d5eeb23191f7736f0c98e16": "1. 打开 DevTools",
+      "943461253364f38823ed005a24397c3e4a2e8d50c3bc05d85912005dcb982f49": "创建项目",
+      "4bbe834c9c84a0e91d037887b7413a9c2168f045cf8c24e0f6bbd088b49704a7": "更新 CLI",
+      "75a15fbe6afab362cab6447d01072848b60f8ba0dd9553c7a492683a598ee37e": "这些技能未随插件附带",
+      "0b9af36903018de85d58dfad395265e26b08a0c8bcd2233a566a39ab6d018b07": "按已有项目重新建立项目",
+      "14833adbfed34338da037e01c0a784c5f46d32d56c7b4e73ccc891c986f7e76e": "请求示例",
+      "c6fdcc2ad2c89fdea1f1feb999d3b14254130d2c772921be0c295460886e212a": "内容组织方式",
+      "b3c0ddc8947bfa71c5b6725f069815bf67d2f435d9084a9c443c5a9da34c8b0b": "首次设置",
+      "03ce13c866106282c1c0aae8b86536b0ec5012c23286292283b55932ffb5f344": "步骤 1 检查连接",
+      "9db92294979ac171e0a7e76471e1ec74cab9aa47270a4b8a55efdadf48377aa8": "识别工作流程"
+    },
+    "17": {
+      "7973b8c100f88c377c9b4b1a33f43758f82b43b5931808b951b53d5e13dfff5a": "审查指南",
+      "d7624f61528efc85107e7f1153af704399efc8bc7edfe3550555321cc3d125b1": "定位泄漏来源：",
+      "25b73f9cf7c975a90e96cc768079e8fd3636a8c7acbaade98f136f90c108e6ba": "常用流程",
+      "d8f1e0197d6084baa817388a1bc3ff2572714f5946c4456eb4e47f4d6ecf5207": "7. 色彩对比度",
+      "b8cb96fa29dd805a3541b9af202bc590b777d5458dfa909e6bf8cc774f8d1cfd": "数据库设计",
+      "ea688d9809186a931cc504adc832700db2a25d886b35c1ba98fcefebae3b033a": "知识记录"
+    },
+    "18": {
+      "5208f6007b31042908f7b8e7124ee44c68ab26ff4bf2148aa42f4c26b3bbaebf": "查找并连接",
+      "cbbf5da56dec9dbab16f7517e50f710a4e3dc7f6289cfd31d08c2a149762b4e1": "后台解析",
+      "1581b72d066385e9072aa51cfa1d0e329c694c0222d3cb2af7cc2d1c0729de13": "调试流程",
+      "2c5f3306eb80faebfa8f122ffa1067ea643389505001d40c0c0cf9898c9ecdf7": "并行执行",
+      "1424fff69c49db19ac8879f86c7d45df53b77fb748816b11be6bc6975677112a": "此技能可用于：",
+      "73e9241565c2404b4450984b8f1fe85a54a49623b975c2be99423638734d664f": "不受支持的 Chrome 版本",
+      "29727cc39d44feab1ece58bed6adb42152f25ac9986ae0e47ea1930e99c211ad": "管理模拟器",
+      "949f267189c3f4e20602f8e959927ae5cffd2a567f62ecc4ddba0aa58cf05c7c": "查找服务器",
+      "917adc14ad6ef150160188c81ae9f018a6b74a34fbbc76faaae10e151f205e63": "渲染预览",
+      "d82ab551d5454c3756020a7a47e0ec508da2b760bffe4a2b6beca48af3bc03e2": "先了解现有上下文"
+    },
+    "19": {
+      "6d0447e7816a64e2e7f9370f973d0ec1cc1dc02973dc56cf57f49eb8a9e5ba52": "覆盖率指令",
+      "4d04f0267a9ba33082ab0817d27cb270f133edd4c3610e1fe85e3115cb3478b0": "1. 添加依赖",
+      "babdfe463059548afd75ef4f6164c503cfc57d7b9a56b739979ecb62f8e380c5": "资源加载延迟",
+      "c1d4ff2b048d60a3be223d109f05c2f1f0d97e2c5941852555de1f7d9fcafc05": "其他常见错误"
+    },
+    "20": {
+      "e89f9a2c089e17c97547a3d3eb8126e922ef342c7f3bcc6508e83cd42c12049b": "测试基础",
+      "f599a3c4f2ff8fdcd4eb5ad3627ece4e889dd860d1c3226f5ebaf84193761d06": "处理限制",
+      "064fc0d63f5b71b93cf28502fd7829f07c7ea0383c829a1062b4743458b11c0a": "架构分层",
+      "ff3b9d2bea3aaedba974d9294cb0aa9dbdfbd35338ad8f3111e5c9b1babe03d5": "元素渲染延迟",
+      "8707f5d9248f0ddecc1d761df359630b3faa06001201a3cc38563efcbd46e972": "测试扩展程序",
+      "b0cc496a8a8b9b271c27cb5ba041eec3c8bf1bbaee0f75f5946c6de67a90cc67": "Zapier MCP 连接流程"
+    },
+    "21": {
+      "f090350fab91aa87d95fa3cafb2e8dad919b47eb5ae9b113b1e568d798f29b83": "分步流程",
+      "42437393b029cdf0a7dc27de652ff511f6eee9958d300b17096ab4a3ff89818f": "内存泄漏调试",
+      "83154e396603dfcf778574bd8672e7baa049f17060337fd30d86fa9d5171d871": "8. 页面整体验证",
+      "8bffb4d6f6e7cb235aea12b4358e7297fa3b7d88e96cd1507f05be60f40ebd15": "运行用户流程测试",
+      "92c574a279bae1ab009ef4d223102164d5b3d212998277001ccf824296eae3c0": "截取屏幕截图",
+      "5d246b6a2a85811413fd642a01daf5ceaae49588ab0cf1fb90e875b7616fc726": "Antigravity 上的 Meshy",
+      "2412eefc5c8a20159a6639e621d3999f122bba805dabfac1d26046c07c794023": "分支：尚未连接"
+    },
+    "22": {
+      "e8dfbdfaeb7800e1df35b8f79d85968875888c682f1737cdd66ce8cd9d0fdf6f": "组织测试文件",
+      "46160a402bcd27b3cc5cfcfb7eacdd3ba80aa15489fbf6471d175fc6c8afea06": "抑制诊断",
+      "c0419b107bfcb8076e49447487c086e394569b0c37ac94aee6c4edc4876f9d1c": "LCP 各阶段详解",
+      "fca2ce017f7bf589b779dafdfd506757143150ee79b74fad79ccb97908b62885": "资源加载耗时",
+      "1b7a36a4c4cb27aaa5b9a3037d4617dccb047f9e49430dc6016e4e1c92b5afdb": "1. 捕获快照",
+      "cdc6529506000052dcc4e7d1bfc93a665ed9f2a5f011d35157e3072fb80f0a44": "2. 对比快照",
+      "71dbc80799694687833f69f639e0dcde478f2856d5f86892981523f1c8f3aaea": "故障排查向导",
+      "f89a226ade9826d10b0d22c6f15773b04425cc4878d5f1ed65a6e14b4428f682": "Android CLI 专家",
+      "c9bf16c4a4bb65a71dfa3c9acfed844da1d99e48b0948c9f0ccfdfeb3c3da344": "何时使用此技能",
+      "987d37c6aa346a5d205cf43f4562eec686894630b486102fd972a3cdb8a9eb54": "Railway 资源模型"
+    },
+    "23": {
+      "3b433d1f6df8848a191c3880b898f782622e69c05a964a47e00ce4d380446653": "类型系统与可靠性",
+      "92d444cd70c735dd5a4ef0f8fd46205e9a61c8723c08946597dd842240b53270": "原生互操作软件包",
+      "00f3f8590fcd863c3270ddfca5a31e696f740ff1844c11d46ca5d117cf9e35f1": "界面层（呈现）",
+      "1105f71347f4298571afecc97299a76f4d943beb6db10d6f11d0bc61f2f1ced4": "2. 配置路由器",
+      "0bd2cf4178ae1e8a05ea3d00286ee284ef316e84c9cba5ccef30c9567c0dd4dd": "优化策略",
+      "27b806192e6ae2b93c6af285ca608bc1b7b1d4204eaa6ddb74127f75ec36a47b": "关闭已加载的快照：",
+      "8cebe1d3e3a16e98b8abad8266746ed51680d25884aadcc2ecf9a073c2a86e6d": "为 3D 变换添加动画",
+      "b0d4ac6fe6a923c0b99e221831c992033d2e28660313c9c5d18a67a9d64e15c2": "创建团队手册"
+    },
+    "24": {
+      "46e32550898c91174001e032a364730aecf8ce5fbb2bb9269a1cebd7ea8414e3": "注释与文档",
+      "4ce9428926ff1d8bc6e7c563e1b341fdf3635010c05d1816fb93ca0822dc320b": "步骤 1 添加依赖",
+      "7d42dfb08db7011eca9ba6d6dcec17305035362c86faa06274e654be342902ac": "高效获取数据",
+      "27c2b355813d93c29635b975e1acfe2e449a46bfe84f2029451e722d36f338a7": "3. 语义与结构",
+      "4ed65a35eb0561434ba96c70be1e402ee731aeded3775ee9c249759ab0014ff8": "Android Device Hub 技能",
+      "ae6b7101f853fb2ebc1e523e1e717a0fb4a2922a0d157fea99d7f88e962e69be": "每日站会与工作同步"
+    },
+    "25": {
+      "6b7d6cbeb4a2e33846ad45c67711c2be82a6e38d479ada6c4ea173920d640b94": "测试编写指南",
+      "3d30746af32a8d601384c90e7e5b5c9c960ca0801756834c1a19f95cc7830e51": "首字节时间（TTFB）",
+      "8c2339c95b68a215779f6a87f04ecf5bf17040dddfea08a687cd78d90eb80b7b": "无障碍树与 DOM",
+      "fa274e7ea8f8b332756332e15caff87d9a233d587906fefed791c307f1454862": "第 3 步：查看已知问题",
+      "5213e23233a0d98faf07ff670c0aa46f95932cb5fe79ee2c467357fdf12533e0": "向用户展示目标",
+      "3512b38831ed1c50722f244c752c0cec9c9892469d73d5845c82da0c7bb45366": "处理 DevTools 评论",
+      "61b8d64a48ecb0d43d2d883a3a58c4b9435bf1e5d700dca59d43326bc3df23c1": "4. 处理评论讨论",
+      "3f938727b3f88df60edef75f05a5ca60c2d28294e7eed2e488dd09c8aa386989": "启用 SDK 体验",
+      "6132a9cacc164b051e4042b76b72c91e0ef9933f710e57fe37e115abb7e3a99c": "创建工程知识库"
+    },
+    "26": {
+      "926c535120251b6b0ecfe5bffc3e0ec76f05d25e73e345b7f9821e700d30ba3c": "核心概念与指南",
+      "4c2836e3136a8df4668646e3eb0bfc7482eaf398ca27850a8026be83336b81d3": "2. 浏览器问题与审查",
+      "3e2ea819a3419553c85cf61b5ad9df312bad49d7fdabc9eab7c3112076b4c28c": "6. 触控目标和视觉表现",
+      "5b3ef7aa71eadc00c7d7d3b8b82b24c470b6757f71457adfa83cc808cbc1c066": "查看组件树",
+      "ea0f1389e9b18df3097bae643af86dbf4251e5837d4477cf4d6e88617c84b53a": "Google Cloud 技能查找指引",
+      "460e0021a498f84a3ac674f2ef71a00a8432d5275fe2157702265ba0c7cd6343": "如何获取文档",
+      "4bba93ec3cd1f0d5c7f029154d979bce450bf96fac7b509e1ed582354f8232c1": "在 Figma 中创建新文件",
+      "85b2641181d62ef64e872f4ed981e252cfb52d760aba6d32fe3862d543ed7a9a": "收集当前工作所需的信息"
+    },
+    "27": {
+      "f4eed360f81ca420cc745828d33bbb1b55ff56fdb316dd7a03f460bd3364889d": "1. 建立应用结构",
+      "7883e23d24de694de73dbf63a10c4129691bb0509abfc8f90634b2382e975c93": "配置与权限",
+      "7e99dc2818bd6040203b2d7c7f9fd37ea50d8469445b4a5305407a8278ac149f": "验证修复与模拟测试",
+      "a6e7200a3a3f7a7a39d8a40f86e8823d6cec7fccf950e32a5ef9fe3f0b36b8f2": "步骤 1 解析 Figma URL",
+      "2560ff5fa25d2e1deb575b4dc357c8e6798fc33269c2e795da68f24c8440160b": "将项目导入 Figma"
+    },
+    "28": {
+      "43c4ad567b3f93efccf66f47021a08603b34a677a55f3db7c55af4578079c6b9": "子智能体逐页审查",
+      "9b94022e52fa284238359afa8f8c04c6a100618b0f00aab0d75f3974bafdae21": "可用空间测量指南",
+      "de21cd6a859146a16cc1d1220fc2de34a86270a340db84fe39d938cea646fe77": "第 2 步：分析 LCP 洞察",
+      "927cec56be615d0478eb6999533e25872c4493b6856f32272bbb115f92df9241": "检查用户选中的项目",
+      "16d4911cd113341e1499e73aee416fcdae91890e1444f3516b2fac441bbf253d": "处理并解决讨论"
+    },
+    "29": {
+      "0f0c341250857b1a1af4b5b87e6fdc9ff951ff47bf5ba606ebb62e4d16bf8fcd": "Android Compose Preview 技能",
+      "702300aae587a612eb3c35694a08112bcd430f8437cbfefedf93d8a438b18e18": "步骤 2 选择最匹配的库"
+    },
+    "30": {
+      "f807c7f32f35dd4feb277ddbc8406e56c44bc54ab70d85e649d362038c6cb140": "什么是 LCP，为什么它很重要",
+      "5265e01ca500c21999007d5a186fb4ca3106937f3f24852f1b023d466465ee54": "与页面交互前",
+      "f80677afe8452c058ca4d336d1d0f996b4582fa88a84cc26ac1875bd55f0fbd8": "5. 焦点与键盘导航",
+      "5df06a5c69ab8b76b306874875d9a467016ec3344c7edf3d8f14839ec889e34e": "检查投屏画面",
+      "b917e896c625756f8213d6540a0d403c9c182d02b97d64ce002972890a08b69e": "步骤 1 确定库 ID",
+      "2d26ee2f1b77ce2ddbfe8d411f244198cee84723fa1b95323bfb7275ea25dc3b": "添加或编辑 3D 变换"
+    },
+    "31": {
+      "dcd9cfd4df87827b6a414b304e7cb4502240df0b7463e970842c01bda2cf55aa": "1. 语义与屏幕阅读器",
+      "91f99aefa1b29b69dd42d59d958e6d7f301a8ca6cf28994d898b4639918bce11": "每次编辑或修改",
+      "69c6ac21b5add898722785003087963a53ae76abbb4da8799a6b4758386a8539": "验证与反馈",
+      "83c4fe2295074035252bd952f837be5c825eabeaf839ca0d78edab1a8d52794d": "1. 自动化审查（Lighthouse）",
+      "0dc191d958006c9e1197ec6a937b800c6f8621a75ee1eab0e1743bf614c266de": "第 5 步：运行诊断命令",
+      "bf790a80a5b24a9996f5b2a398f257776aec3bca27000637270b9cc83b067f5d": "3. 检查用户选中的项目",
+      "cbf74693a1682f1df9a62ace384bb25cacccc9e6040dd82e3e46f6c45c78b479": "如何取得目录中的技能",
+      "e0fc3de7ec368a7001443e8703d1c8c81745421273109b725544843200975689": "步骤 3 获取文档"
+    },
+    "32": {
+      "7e68d4fa6a0f61a1405770ff6ff60e11467d1fe01204f5d2070c6ee3efeb798c": "3. 汇总并报告发现",
+      "18374d1a2469985773e9d59848b02b47359e0aef2ce6dead3eb87cee0d6db3db": "触发热重载或热重启",
+      "1fb92265249ba4ba355f54dfd646c6a0d919ce347cc5e87b12ee7a73727dfe1f": "组织易于测试的代码",
+      "d2903ed6b465548c49bc18817034dcdcb2af1f6201b9133d886a983cabbd9c15": "设备与屏幕方向",
+      "85efc6b319d3f0ae82124d3df98c0e0e362b7bfea2672caa216da63d8fe21de1": "约束违规诊断",
+      "aa876523c7eb4906c24f7d194a5cfd5c7b541a6d43da3b349c1e50f277bd4d97": "布局错误排查流程",
+      "6d6310091cb187c60bf3a082eba82f7a8af44c8ce0047575a185ffc051353563": "第 3 步：识别 LCP 元素",
+      "19e16f948a8ecfcc0930d64f09b7f3a0e7a373f802f92f1ed4f106d9cb2ed3ab": "与 Android 设备交互"
+    },
+    "33": {
+      "423197b7ae677a201fb674da71c7556cacd45a84c7c71610014b7e8475591c76": "子智能体并汇总结果。",
+      "128526a7a2ee9a9fa685d73f6471a1acb8c94f014c1f5e4358e7673a19aa63ce": "Flutter 主动热重载规则",
+      "d04f5756d8dceeca4239b441bf2fd5287d5aef196f8725c3e483bc18dfd31c7d": "按照以下目录镜像组织测试文件，保持结构一致。",
+      "479d0bf40cf52ba7b2c19c4dfe3821ae22b7c7f3d87dc0af5639d7ed066dd52b": "下载 LCP 资源的时间",
+      "3400f573ad7a85cd10e737eb4c1a416a5e275423c31056a6520013ee51a69b27": "第 4 步：拟定配置"
+    },
+    "34": {
+      "84ba8511dedcd11b4a88c96591bb2d29f6acdd78d6ceaefcd87a58b15200243f": "第 1 步：记录性能跟踪",
+      "0b0154fabf468eed800340dce2356c5825817be45542a5ca4a85f6a0203dc9a4": "在 DevTools 中调试、评审和问答"
+    },
+    "35": {
+      "d4276440b608eb0801e5ab594d32801700347c97f6c1f30ff348572e8c6d462d": "2. 输出、诊断和格式化",
+      "fd963db4387aedf6ce84972c7556a6b6bf5b3a63975d74a6f0189be5deaadee5": "获取并解析 JSON 的流程",
+      "a29f011a08a804cc28b4689564e191e0475a56d50a24f5091ac948a63614497c": "第 4 步：检查网络瀑布图",
+      "2493870928f772859c0227d2a83e597c6ef002e760732e158ea47425937331bc": "第 1 步：查找并读取配置",
+      "b8c5c41399c784a16d4aacafe36ef7eee4274c26c73f245e85034931c73f9bbd": "模式 B：仅处理一次（明确退出后台模式）"
+    },
+    "36": {
+      "77ddf2d9f24a6982096958527281c11bdb2ac669388247bb24cf2bc659d571ce": "协调流程（主智能体）",
+      "56311c3ee760f396b0d03e1918c72c8aba5d15a32a26f27ea3bdf234e35a455e": "3. 项目配置和打包",
+      "03419b42829b0309e20f142dda311cbd80e68593d72d391407c81f55861427a1": "4. 标签、表单与替代文本",
+      "9deae5ba1f168394b544f68243e4b1987e0983633e8d65ea97f16951947e50b9": "步骤 2 查找尚未映射的组件",
+      "68945abb80961839c62249d67e0e447c414c7f1c730abb0098f658198e021ad8": "1. 选择输出和目标位置"
+    },
+    "37": {
+      "8d62347a497d4b3fec2962074deddb270c79d22b8161b3e7ca0f2059e3c4fb39": "发起请求与处理响应"
+    },
+    "38": {
+      "52495435055d7f1adbdcc37025ae58f32c4cac519655061813db764ef1c1cfb9": "Flutter 无障碍审查智能体",
+      "5d7cdaf562e776fc89d02b2790da330e17ce683f2575786b27c2699a07bb0233": "第 5 步：检查 HTML 中的常见问题"
+    },
+    "39": {
+      "956e184ee033308da9a0221203a5dc2793bc037a55f9fca13d43b7596a290583": "1. 确定并划分审查范围",
+      "f0bae2823db6d66d8218edc8537b30bac139c4d88361dc7c4890022166a885d2": "第 2 步：初步排查常见连接错误",
+      "d94d428cde535bfb8dc9ef08c561335f710b4a70dbbfd1ff7cf0072f9e813532": "任务拆分与依赖规划"
+    },
+    "40": {
+      "80cd0a939af5fe9e24d93b1c72c07ca65153542a816fe0ac7439279150c0a340": "1. 核心架构与进程生命周期",
+      "75a0237c9ca42ddc5d0a62a81c30c05297722005fd59b8a8885e7b0e15729fac": "第 6 步：在 GitHub 查询既有问题"
+    },
+    "41": {
+      "0cb2a89af02565b6b24860851200d32b7b14d8286e93a73fe68af3b8b558d0b4": "模式 A：在后台关注（默认）"
+    },
+    "43": {
+      "8c5437bf3519dd50b2b565b056e481189627baba77f0793c205b08fb2caf53f4": "实现可序列化模型的流程"
+    },
+    "44": {
+      "7c67133ae35a659da9da4298e78dd55a46f6f856bbf65da9bbf991d5da35a5b9": "3. 检查引用保留者和支配链",
+      "209fea05e2ef1c9bf2aac2d828df0a1454e5b1a616b0c34c6592f6020551f2ee": "4. 高级分析和分类筛选"
+    },
+    "45": {
+      "5cb54e88afe59b0da911af2eccb58f6ba6003bf006583a836550b825a4c24e6e": "默认行为：在后台关注评论"
+    },
+    "46": {
+      "5fe3511bec13c7894732db5f840f7aabcb0d0250d0a47a9f59d0c4d51b208db5": "从开始导航到收到 HTML 首字节",
+      "03b90973149a0c55d1b71acbd768965e1295033ec77e4ad249a847e6ddf1bedf": "从收到首字节到浏览器开始加载 LCP 资源",
+      "f5d8526108af9f6d6da4d7a20eb86efef18a99d784939e57fe97cba6f8e00112": "从下载完 LCP 资源到 LCP 元素渲染完成",
+      "0a76d7e384c50e04761bfb1607b54ed4259c5befdfa99c9536c47d6cdabe4cea": "2. 显示面板、元素或网络请求"
+    },
+    "47": {
+      "2e23931a0765191eda983551ac50a4f06ad9d876273466dc651c38676b35648d": "存在本地上下文时加以利用"
+    },
+    "49": {
+      "bfeee9863808b119902aa336db59c8b595fb7a6e26e6a9df2fd5ec229e518076": "初始化应用和路由器的流程",
+      "404f0ebb083ee1f4f62bdea0f221d94e0befb95e50bebbf13689148e8d1c76d3": "通常直接获取技能即可，无需安装。",
+      "94cef440e97ed5b579cbdc5f8499b331364d5caf1f482c4e39b98c310e1e6c27": "何时使用 Agent 节点，何时直接调用对话模型"
+    },
+    "51": {
+      "b24deaed5d4d04d4d596aa865445e8ce472d3a7b31b96e2d5530ed9b7be09560": "单页无障碍审查说明（子"
+    },
+    "53": {
+      "c5a1a5fff014eca05304c64e39cc6773eff443820c2364d7385bb03c84641af0": "配置及生成覆盖率报告的流程"
+    },
+    "55": {
+      "c2534ded13eafcd3190d9057a7063b4dea0647f9edb62bf68fff492b90f8d30c": "使用以下工具查找正在运行的应用实例。"
+    },
+    "63": {
+      "c4d38d31835dbaadee5a688269c620bac7f09d4cdeeb8839a1303514d556bd0a": "重复相同的用户交互 10 次，让泄漏更容易观察。"
+    },
+    "67": {
+      "bc56968b2b4d149cd125efd99ffbb422cab05eb277fea704bde562e9160089d4": "遵循 Dart 的类型约束，避免运行期间出现无效状态。"
+    },
+    "68": {
+      "052d9b61afeb551a6f26d666053c265727cb76c654080f1705d916381bb795cd": "使用以下工具创建 Figma Design、FigJam 或 Slides 文件的步骤。"
+    },
+    "70": {
+      "36a7a257c0b6c4b3b1f3827a799896bfffb21a69379ef80512d9c2de0a314290": "。获取后才能读取或加载。"
+    },
+    "73": {
+      "b956abeca034e8845f54cd254d6ae62aee3c370b2c1b3add1af7519187dee970": "执行 HTTP 操作，将响应映射为强类型 Dart 对象。"
+    },
+    "74": {
+      "71bc16ea7aac9f645cb952b86d4840ac364b89d9f24537bb7c515e70f2363386": "帮助员工找到可靠的操作说明，也方便负责人员处理请求。"
+    },
+    "75": {
+      "a74ebdd1e60e08c5ae580c204a2fb2ab00fcd592dfbfa99e1c1a8be1dc4e133d": "按下面的清单为数据模型手动实现 JSON 序列化。"
+    },
+    "77": {
+      "f5a2eae7eb7f7e65094b50b90b29d075ffdd73f8d0de85439a5d69149d6cb980": "把团队已有知识整理成可供日常工作查阅的手册。",
+      "382c3899de76861f26934548815b00d10e021af5027368952db44be278470027": "告诉用户 Zapier 插件已安装，还需要先完成连接。"
+    },
+    "78": {
+      "3bf8c2b864db8e102d5b2b86fe569e84565399d6a742711afea89153ee99eec6": "检查页面及数据库的结构和记录后，复用合适的内容。"
+    },
+    "79": {
+      "0dc4ede13ffaad1d944e1f8d9868e57927bafb79fd9fdb166abaa5c5653e37c8": "根据项目类型和测试位置选择合适的测试执行器。",
+      "6e63dfc5e7d29a0a2db32954f21829be192280807e9eca9e464e46f187e38624": "判断泄漏发生在浏览器（客户端）还是 Node.js（服务器端）。"
+    },
+    "80": {
+      "61b9522283d64a3a3b73f25064a271d8a7261cf7fda47a3e24fae00b0cdbbc65": "让成员了解哪些事项需要关注、由谁负责以及下一步是什么。"
+    },
+    "81": {
+      "bbd7ff9ff963a30ff7a48f182282c11521d708f5c5135e4c7518153de9e712d1": "将会话中的有用知识保存到用户指定的 Notion 位置。"
+    },
+    "82": {
+      "ed3a932905bf629310ef138eec5b1edd1eaca22bf8915bfcef9d7cf5fa04cbef": "确认应用在各种设备形态和输入方式下都能正常使用。"
+    },
+    "83": {
+      "176039db3dd1f1b8a53db09c82d01bed18719dcb7e6b08875fb07d13fde17960": "复制并使用这份检查清单，逐项解决布局约束问题。"
+    },
+    "86": {
+      "e58ef5ab59cf30f0e09b1ff8d5af44ec32d95e92275bb4749d76361b09eff672": "在协调模式下按以下步骤拆分工作，调用",
+      "6995b200722a7898a968b19535aef6c21bcf6648018016941e7da624065343e2": "需要从网络请求获取和解析 JSON 时，按情况执行以下流程。"
+    },
+    "88": {
+      "053f5f5d60df10195a9629f1cb9dae789d5d6b5ae6e0222ddc5e5292f03b0b36": "配置网络访问所需的环境和各平台权限。",
+      "d7cd197cd5afdcf9a63aef5c873c3dee484c13b50ab6a01535fae7a4cafdaff1": "如果找不到 Zapier MCP 工具，说明服务器已安装，尚需完成身份验证。"
+    },
+    "91": {
+      "2e75e32d594a255dcfe11dc616ec6522de74682608037ae2b074e80bbadb017a": "交互完成后将页面恢复到初始状态，观察内存是否释放。"
+    },
+    "99": {
+      "834bca250b459a021f11a4e1b0424b9a5ce042061e875d312333f5fcf343bade": "注意：已分离的 DOM 节点有时是有意保留的缓存，置空前请先征得用户同意。"
+    },
+    "102": {
+      "a63deb065560e5a42122bc2e49b9f86d6d43d654b38a914515e9c40d483c7d54": "如果仅修改注释、文档字符串或空白字符，跳过热重载和热重启。"
+    },
+    "109": {
+      "bc48697e82c686f180de5282fd1a04a6be9dd2980e3a4ea9547f31ae3f284d72": "保留用户的项目。根据相应工具的当前说明和架构确定前置条件及参数。",
+      "d1f41e5b7d9abf2f0f3f5a6b896c33bfd936a236ef5c9a459486c70f8b6dddfd": "，等 Zapier 工具实际可用后再提出。服务器连接完成前，请勿调用 Zapier 工具。"
+    },
+    "113": {
+      "e2403dc6a375f167f13171395380827d3638167cfa31e1ba529758dee2f8ba35": "准确判断可用空间，让布局适应应用窗口的大小。"
+    },
+    "122": {
+      "28ad3e2f90691232cf0d45045056834fc59e66c4d1074ce4a2a1701fb8e7767d": "本工作区用 Zapier MCP 将 AI 连接至外部应用。此规则说明如何与 Zapier 工具交互。"
+    },
+    "131": {
+      "dced42c8dce44b1f84c2e0cebfd8b284d1c4222948bc2caf394feea43f3bbe64": "检查已分离的 DOM 节点、未妥善处理的闭包、全局变量、未移除的事件监听器及无限增长的缓存。"
+    },
+    "134": {
+      "03512a286c1836f338dca94e5aae24a78286614ca768815ccaf91b7428553d3d": "LCP 是一项核心网页指标，直接影响用户体验和搜索排名。73% 的移动网页以图片作为 LCP 元素。",
+      "1434b226194250ebd02a95e56cff84ff8a4a0c46e5290efcb980cb0e63a4c2c8": "随附技能无法覆盖当前需求时，可根据下列命名方式在目录中查找合适的技能。"
+    },
+    "137": {
+      "cea33521be6ecdd347234830e2185646b506f72e5669878e38a9b1ebe7a27bcf": "你是专门处理无障碍问题（a11y）的 Flutter 工程师。根据调用方式选择以下两种工作模式之一。"
+    },
+    "148": {
+      "1dcba91f4f612d48700bdee5e6fae8f2f825aca053c88b774613fab80aa341c7": "将应用划分为职责明确的各层，分别处理界面渲染、业务逻辑和数据获取。",
+      "c44baf32e57230d6d6af902314ead4723554e9cfc57ef138f54c2c13fd122c1d": "目录里的技能不会成为此插件的一部分。已安装版本决定插件内容，这两种方式都不会修改它。"
+    },
+    "152": {
+      "7987602cbfd1d4c7f1856f2deb42d3a605c3d98f3160f2ac4f6cf24d55430c27": "用户询问库、框架或需要代码示例时，可用 Context7 获取当前文档。"
+    },
+    "156": {
+      "cc45fc53db3d83680da4ce7f2722e833c2d730b04ae24efbea82f7f07305e1ce": "两段延迟都应尽量接近零。若任一延迟占 LCP 的比例较高，应优先优化该阶段。"
+    },
+    "168": {
+      "64a6307d488d2eeba7a2715714dd4154585f7feb8205d62da0f545679c04d046": "页面的 LCP 由连续的四个阶段组成，相邻阶段紧密衔接，互不重叠。先找出瓶颈所在的阶段，才能有针对性地优化。"
+    },
+    "170": {
+      "ef6ec83e2ce5e81c13f4777d660f302f8526ea58028e5095bbc70a1326adf856": "介绍如何使用 Chrome DevTools MCP 工具查找、诊断和修复 JavaScript 与 Node.js 应用中的内存泄漏。"
+    },
+    "171": {
+      "3b7bde0074e1bc4bac9570926acbf44f34371793fd3130bad72ca231289d1411": "插件已经安装，服务器尚未完成身份验证。这是首次安装时的常见状态。用户完成连接后才会显示 Zapier 工具。"
+    },
+    "181": {
+      "e3b1d355eb2f3cc6b6c219d721f954bb138a2abf98457502951618667af8e68e": "先运行 Lighthouse 无障碍审查，建立全面的参考基线。工具会给出整体评分，列出未通过的具体元素并提供修复建议。"
+    },
+    "189": {
+      "12bc52c5cab0cc0715971e3ccbfadb35a8e8b91b4f92b42fa7a89e0a76d86026": "最大内容绘制（LCP）衡量页面主要内容出现的速度。它从开始导航计算，直到视口内最大的图片或文本块完成渲染。"
+    },
+    "197": {
+      "55dbbfe84cd5b157dd131105601aeb6114adbf3089749a4e674810aab96d04c9": "此插件附带部分 Google Cloud 技能。请以实际可用的技能为准。公开目录中还有更多技能，"
+    }
+  }
+}

@@ -215,7 +215,6 @@ for (const [hostname,expected] of [
     class: 'flex items-baseline gap-2.5 min-w-0',
   })]);
   const firebaseAgentId = 'firestore-rules-author';
-  const firebaseAgentLabel = 'Firestore 规则编写助手（firestore-rules-author）';
   const firebaseAgentRow = new Element('span', [new TextNode(firebaseAgentId)], { 'data-testid': 'doc-row-title' });
   const firebaseHeading = new Element('h1', [new TextNode('Firebase')], {
     class: 'text-xl font-medium tracking-tight leading-tight text-foreground truncate min-w-0',
@@ -415,7 +414,7 @@ for (const [hostname,expected] of [
   assert.equal(skillDescription.textContent, expectedSkillDescription);
   assert.equal(skillDescription.getAttribute('title'), expectedSkillDescription);
   for (const name of [agentOption, selectedAgentName, firebaseAgentRow]) {
-    assert.equal(name.textContent, translated ? firebaseAgentLabel : firebaseAgentId);
+    assert.equal(name.textContent, firebaseAgentId);
   }
   assert.equal(agentOption.getAttribute('title'), firebaseAgentId);
   assert.equal(otherAgentOption.textContent, 'Settings');
@@ -431,7 +430,7 @@ for (const [hostname,expected] of [
     const agentText = agentOption.childNodes[0];
     agentText.textContent = firebaseAgentId;
     onMutation([{ type: 'characterData', target: agentText }]);
-    assert.equal(agentOption.textContent, firebaseAgentLabel);
+    assert.equal(agentOption.textContent, firebaseAgentId);
     assert.equal(agentOption.getAttribute('title'), firebaseAgentId);
     const writes = agentText.writes;
     onMutation([{ type: 'characterData', target: agentText }]);
@@ -1566,3 +1565,71 @@ scenario('example.com');
 })();
 
 console.log('UI localization regression checks passed.');
+
+async function verifyPluginDocumentTranslations() {
+  const {createHash} = require('node:crypto');
+  const source = 'When the user asks about libraries, frameworks, or needs code examples, use Context7 to fetch current documentation instead of relying on training data.';
+  const englishHeading = 'How to Fetch Documentation';
+  const heading = new TextNode(englishHeading);
+  const copy = new TextNode(source);
+  const linkText = new TextNode(source);
+  const codeText = new TextNode(source);
+  const unknown = new TextNode('A new paragraph requiring future localization.');
+  const dialogTitle = new TextNode('/context7-mcp');
+  const link = new Element('a', [linkText], {href: 'https://context7.com'});
+  const markdown = new Element('div', [
+    new Element('h2', [heading], {id: 'user-content-how-to-fetch-documentation'}),
+    new Element('p', [copy, link]),
+    new Element('pre', [new Element('code', [codeText])]),
+    new Element('p', [unknown]),
+  ], {'data-markdown-root': ''});
+  const markdownViewport = new Element('div', [markdown], {class: 'overflow-y-auto scrollbar-none flex-1 min-h-0'});
+  const detail = new Element('div', [markdownViewport], {'data-testid': 'doc-row-modal'});
+  const dialog = new Element('div', [new Element('h2', [dialogTitle], {id: 'plugin-doc-title'}), detail],
+    {class: 'agy-dialog', 'aria-labelledby': 'plugin-doc-title'});
+  const privateCopy = new TextNode(source);
+  const privateDialog = new Element('div', [
+    new Element('h2', [new TextNode('private.md')], {id: 'private-doc-title'}),
+    new Element('div', [
+      new Element('div', [new Element('div', [new Element('p', [privateCopy])], {'data-markdown-root': ''})],
+        {class: 'overflow-y-auto scrollbar-none flex-1 min-h-0'}),
+    ], {'data-testid': 'doc-row-modal'}),
+  ], {class: 'agy-dialog', 'aria-labelledby': 'private-doc-title'});
+  const messageText = new TextNode(source);
+  const body = new Element('div', [dialog, privateDialog, new Element('p', [messageText], {'data-testid': 'user-message'})]);
+  let onMutation;
+  const scope = {
+    window: {location: {protocol: 'https:', hostname: '127.0.0.1', pathname: '/customizations'}},
+    document: {body, readyState: 'complete', querySelector: () => null, querySelectorAll: selector => body.querySelectorAll(selector)},
+    crypto: {subtle: {async digest(algorithm, bytes) {
+      assert.equal(algorithm, 'SHA-256');
+      return createHash('sha256').update(bytes).digest();
+    }}},
+    TextEncoder,
+    Node: {TEXT_NODE: 3, ELEMENT_NODE: 1},
+    MutationObserver: class {
+      constructor(callback) {this.callback = callback;}
+      observe(target) {if (target === body) onMutation = this.callback;}
+    },
+    console,
+  };
+  vm.runInNewContext(injected, scope);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(heading.textContent, '如何获取文档');
+  assert.equal(heading.parentElement.id, 'user-content-how-to-fetch-documentation');
+  assert.equal(copy.textContent, '用户询问库、框架或需要代码示例时，可用 Context7 获取当前文档。');
+  assert.equal(dialogTitle.textContent, '/context7-mcp');
+  for (const node of [linkText, codeText, privateCopy, messageText]) assert.equal(node.textContent, source);
+  assert.equal(link.getAttribute('href'), 'https://context7.com');
+  assert.equal(unknown.textContent, 'A new paragraph requiring future localization.');
+  copy.textContent = source;
+  onMutation([{type: 'characterData', target: copy}]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.notEqual(copy.textContent, source);
+  const writes = copy.writes;
+  onMutation([{type: 'characterData', target: copy}]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(copy.writes, writes);
+}
+
+verifyPluginDocumentTranslations().catch(error => {console.error(error); process.exitCode = 1;});
