@@ -704,9 +704,70 @@ function buildInjectScript(dict) {
     return false;
   }
 
+  const pluginSidebarNameIds = ['plugin-sidebar-item', 'plugin-sidebar-mcp-app-item'];
+  const pluginNameIds = new Set([
+    ...pluginSidebarNameIds, 'plugins-visibility-option', 'plugin-sidebar-drag-overlay',
+    'featured-carousel-headline', 'featured-carousel-member-tile', 'plugin-view-title-bar-title',
+    'custom-view-pane-title', 'permission-app-header', 'doc-row-title', 'plugin-detail-footer-author',
+  ]);
+
+  function isPluginDetailHeading(element) {
+    if (element.tagName !== 'H1' ||
+        !element.matches('.text-xl.font-medium.tracking-tight.leading-tight.text-foreground.truncate.min-w-0')) return false;
+    if (hasAncestorTestId(element, 'plugin-detail')) return true;
+    const dialog = element.closest('.agy-dialog');
+    return Boolean(element.id && dialog?.getAttribute('aria-labelledby') === element.id);
+  }
+
+  function isInsideBundleCard(element) {
+    for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+      if (parent.getAttribute('data-testid')?.startsWith('bundle-card-')) return true;
+    }
+    return false;
+  }
+
+  function translateFeaturedPluginStatus(element) {
+    if (element?.nodeType !== Node.ELEMENT_NODE || element.getAttribute('data-testid') !== 'featured-carousel-member-tile' ||
+        isInExcludedZone(element.parentElement)) return;
+    const name = element.getAttribute('data-member-name');
+    const label = element.getAttribute('aria-label');
+    if (!name || !label?.startsWith(name + ', ')) return;
+    const status = label.slice(name.length + 2);
+    if (['Installed', 'Installing', 'Blocked', 'Disabled'].includes(status) && normalizedDict[status]) {
+      element.setAttribute('aria-label', name + '，' + normalizedDict[status]);
+    }
+  }
+
+  function isSelectedAgentName(element) {
+    return element.tagName === 'SPAN' && element.getAttribute('aria-hidden') === 'true' &&
+      element.matches('.text-sm.truncate') &&
+      element.parentElement?.getAttribute('data-testid') === 'selected-agent-chip';
+  }
+
+  function translateAgentDisplayName(element) {
+    const id = element.getAttribute('data-testid');
+    const isFirebaseAgentRow = id === 'doc-row-title' && element.closest('[data-testid="plugin-detail"]')
+      ?.querySelector('h1.text-xl.font-medium.tracking-tight.leading-tight.text-foreground.truncate.min-w-0')
+      ?.textContent === 'Firebase';
+    if (!(id === 'agent-selector-option' || id === 'agent-selector-label' ||
+          isSelectedAgentName(element) || isFirebaseAgentRow) || isInExcludedZone(element.parentElement)) return;
+    const name = element.childNodes[0];
+    if (element.childNodes.length === 1 && name.nodeType === Node.TEXT_NODE &&
+        name.textContent === 'firestore-rules-author') {
+      // The selector still reads the upstream ID from its own model. Keep it visible for lookup.
+      name.textContent = 'Firestore 规则编写助手（firestore-rules-author）';
+    }
+  }
+
   function isPluginNameElement(element) {
     const testId = element.getAttribute && element.getAttribute('data-testid');
-    if (['featured-carousel-headline', 'featured-carousel-member-tile', 'plugin-view-title-bar-title', 'custom-view-pane-title', 'permission-app-header'].includes(testId)) return true;
+    if (pluginNameIds.has(testId) || isPluginDetailHeading(element)) return true;
+    if (testId === 'agent-selector-option' || isSelectedAgentName(element)) return true;
+    if (testId === 'agent-selector-label' && element.textContent !== 'Main Agent') return true;
+    if (element.getAttribute('role') === 'tooltip' && element.id) {
+      const sidebarEntries = document.querySelectorAll(pluginSidebarNameIds.map(id => '[data-testid="' + id + '"]').join(', '));
+      if (Array.from(sidebarEntries).some(entry => entry.getAttribute('data-tooltip-id') === element.id)) return true;
+    }
     if (typeof testId === 'string' && testId.startsWith('conversation-group-') && testId !== 'conversation-group-header') return true;
     if (typeof testId === 'string' && testId.startsWith('conversation-project-')) return true;
     if (isCredentialDataElement(element, testId)) return true;
@@ -718,12 +779,16 @@ function buildInjectScript(dict) {
     if (element.tagName === 'H3' && hasAncestorTestId(element, 'featured-carousel')) return true;
     const classes = (element.getAttribute && element.getAttribute('class') || '').split(/\\s+/);
     if (hasAncestorTestId(element, 'customization-card') && ['font-medium', 'text-foreground', 'truncate'].every(name => classes.includes(name))) return true;
-    if ((window.location.pathname || '').startsWith('/customizations') && /^H[1-6]$/.test(element.tagName) && ['text-lg', 'font-medium', 'text-foreground'].every(name => classes.includes(name)) && document.querySelector('[data-testid="doc-row-modal"]')) return true;
+    if (element.tagName === 'H3' && element.matches('.font-medium.text-foreground.truncate') && isInsideBundleCard(element)) return true;
+    if (/^H[1-6]$/.test(element.tagName) && element.id) {
+      const dialog = element.closest('.agy-dialog');
+      if (dialog?.getAttribute('aria-labelledby') === element.id && dialog.querySelector('[data-testid="doc-row-modal"]')) return true;
+    }
     if ((window.location.pathname || '').startsWith('/customizations') && element.tagName === 'SPAN' && ['font-medium', 'flex-shrink-0'].every(name => classes.includes(name))) {
       const parentClasses = (element.parentElement && element.parentElement.getAttribute('class') || '').split(/\\s+/);
       if (parentClasses.includes('items-baseline') && parentClasses.includes('gap-2.5')) return true;
     }
-    return (window.location.pathname || '').startsWith('/customizations') && element.tagName === 'H1' && ['text-xl', 'font-medium', 'tracking-tight', 'leading-tight', 'text-foreground', 'truncate', 'min-w-0'].every(name => classes.includes(name));
+    return false;
   }
 
   function replaceDisplayText(element, translated) {
@@ -827,14 +892,20 @@ function buildInjectScript(dict) {
         return;
       }
     }
-    if (!(window.location.pathname || '').startsWith('/customizations')) return;
-    const classes = (element.getAttribute('class') || '').split(/\\s+/);
-    const description = element.getAttribute('data-testid') === 'featured-carousel-description' ||
-      (hasAncestorTestId(element, 'customization-card') && ['text-sm', 'text-muted-foreground', 'truncate'].every(name => classes.includes(name))) ||
-      (['plugin-detail', 'doc-row-modal'].some(id => hasAncestorTestId(element, id)) && element.tagName === 'P' && classes.includes('text-muted-foreground') && classes.includes('leading-relaxed'));
-    if (!description) return;
+    const isCardDescription = element.matches('div.text-sm.text-muted-foreground.truncate') && hasAncestorTestId(element, 'customization-card');
+    const isBundleDescription = element.matches('.text-sm.text-muted-foreground.line-clamp-2.leading-relaxed') && isInsideBundleCard(element);
+    const isDetailParagraph = element.matches('p.text-muted-foreground.leading-relaxed');
+    const dialog = isDetailParagraph ? element.closest('.agy-dialog') : null;
+    const isModalDescription = dialog && Array.from(dialog.querySelectorAll('h1')).some(isPluginDetailHeading);
+    const isDetailDescription = isDetailParagraph &&
+      (isModalDescription || ['plugin-detail', 'doc-row-modal'].some(id => hasAncestorTestId(element, id)));
+    if (!(isCardDescription || isBundleDescription || isDetailDescription ||
+        element.getAttribute('data-testid') === 'featured-carousel-description')) return;
     const text = element.textContent.replace(/\\s+/g, ' ').trim();
-    if (normalizedDict[text] && normalizedDict[text] !== text) replaceDisplayText(element, normalizedDict[text]);
+    if (normalizedDict[text] && normalizedDict[text] !== text &&
+        !element.querySelector('a, code, pre, input, textarea, [contenteditable="true"]')) {
+      replaceDisplayText(element, normalizedDict[text]);
+    }
   }
 
   function translateAutomationNotice(element) {
@@ -1536,6 +1607,15 @@ function buildInjectScript(dict) {
       return normalizedDict[normalizedText];
     }
     
+    const agentPickerTooltip = normalizedText.match(/^Agent: (.+)\\. Change it in the model menu\\.$/);
+    if (agentPickerTooltip) return '智能体：' + agentPickerTooltip[1] + '。可在模型菜单中切换。';
+    const customizationTokenCount = normalizedText.match(/^(Rules|Skills|Subagents): ([\\d,]+) tokens?$/);
+    if (customizationTokenCount) {
+      return normalizedDict[customizationTokenCount[1]] + '：' + customizationTokenCount[2] + ' Token';
+    }
+    const allLocalItems = normalizedText.match(/^Upload all local \\((\\d+)\\)$/);
+    if (allLocalItems) return '上传全部本地项（' + allLocalItems[1] + '）';
+
     // Dynamic translation for recorded token usage labels.
     const budgetMatch = normalizedText.match(/^([\\d.]+)%\\s+of\\s+the\\s+customization\\s+budget\\s+is\\s+available\\.$/i);
     if (budgetMatch) {
@@ -1897,12 +1977,22 @@ function buildInjectScript(dict) {
           return;
         }
       }
+      if (node.parentElement?.matches('span.sr-only') &&
+          node.parentElement.parentElement?.getAttribute('data-testid') === 'selected-agent-chip' &&
+          node.textContent.startsWith('Agent: ')) {
+        node.textContent = '智能体：' + node.textContent.slice('Agent: '.length);
+        return;
+      }
       const translated = translateAppearanceText(node) ?? translateText(node.textContent);
       if (translated !== null && translated !== node.textContent) {
         node.textContent = translated;
       }
     } else if (node.nodeType === Node.ELEMENT_NODE) {
-      if (isPluginNameElement(node)) return;
+      translateAgentDisplayName(node);
+      if (isPluginNameElement(node)) {
+        translateFeaturedPluginStatus(node);
+        return;
+      }
       translateAutomationNotice(node);
       translateComposedDescription(node);
       // Input placeholders
@@ -1959,6 +2049,7 @@ function buildInjectScript(dict) {
   function translateComposedAncestors(node) {
     let element = node && node.nodeType === Node.ELEMENT_NODE ? node : node && node.parentElement;
     for (let depth = 0; element && depth < 8; depth++, element = element.parentElement) {
+      translateAgentDisplayName(element);
       if (isInExcludedZone(element)) return;
       translateAutomationNotice(element);
       translateComposedDescription(element);
@@ -1971,11 +2062,14 @@ function buildInjectScript(dict) {
         if (mutation.type === 'childList') {
           translateComposedAncestors(mutation.target);
           for (let node of mutation.addedNodes) {
+            translateFeaturedPluginStatus(node);
+            if (node.nodeType === Node.ELEMENT_NODE) translateAgentDisplayName(node);
             if (!isInExcludedZone(node)) {
               translateNode(node);
             }
           }
         } else if (mutation.type === 'characterData' || mutation.type === 'attributes') {
+          if (mutation.type === 'attributes') translateFeaturedPluginStatus(mutation.target);
           translateComposedAncestors(mutation.target);
           if (!isInExcludedZone(mutation.target)) {
             translateNode(mutation.target);

@@ -166,6 +166,78 @@ for (const [hostname,expected] of [
     confirmationLoading, confirmationUnavailable, confirmationButton, confirmationValue, confirmationNote,
   ], { 'data-testid': 'computer-confirmation-card', 'data-permission-surface': 'outlined' });
   const confirmationResponse = new Element('div', [confirmationCard], { 'data-testid': 'agent-response' });
+  const marketplaceText = 'Build applications and shell workflows with the Gemini Interactions API, Decisions API, Live API, Genie 4 interactive worlds, and Gemini API CLI, including text, image, video, speech, and music generation, managed agents, and real-time multimodal streaming.';
+  const marketTranslation = '使用 Gemini Interactions API、Decisions API、Live API、Genie 4 交互世界和 Gemini API CLI 构建应用和 Shell 工作流，支持生成文本、图像、视频、语音和音乐，以及托管智能体和实时多模态流式传输。';
+  const highlightForSearch = () => [
+    new TextNode('Build applications and shell workflows with the '),
+    new Element('span', [new TextNode('Gemini')], { class: 'font-semibold text-foreground' }),
+    new TextNode(marketplaceText.slice('Build applications and shell workflows with the Gemini'.length)),
+  ];
+  const marketplaceTitle = new Element('div', [
+    new Element('a', [new TextNode('Settings')], { href: '/customizations/plugins/fixture', title: 'Settings' }),
+  ], { class: 'font-medium text-foreground truncate' });
+  const marketplaceBlurb = new Element('div', highlightForSearch(), {
+    class: 'text-sm text-muted-foreground truncate', title: marketplaceText,
+  });
+  const marketplaceCard = new Element('div', [marketplaceTitle, marketplaceBlurb], {
+    'data-testid': 'customization-card', 'data-card-name': 'Settings',
+  });
+  const bundleName = new Element('h3', [new TextNode('Settings')], { class: 'font-medium text-foreground truncate' });
+  const bundleDescription = new Element('div', highlightForSearch(), {
+    class: 'text-sm text-muted-foreground line-clamp-2 leading-relaxed',
+  });
+  const pluginBundle = new Element('div', [bundleName, bundleDescription], { 'data-testid': 'bundle-card-fixture' });
+  const featuredPlugin = new Element('button', [new TextNode('Settings')], {
+    'data-testid': 'featured-carousel-member-tile', 'data-member-name': 'Settings',
+    title: 'Settings', 'aria-label': 'Settings, Installed',
+  });
+  const sidebarPlugin = new Element('a', [new TextNode('Settings')], {
+    'data-testid': 'plugin-sidebar-mcp-app-item', title: 'Settings', 'data-tooltip-id': 'sidebar-fixture',
+  });
+  const sidebarPluginTooltip = new Element('div', [new TextNode('Settings')], { role: 'tooltip', id: 'sidebar-fixture' });
+  const pluginDialogTitle = new Element('h1', [new TextNode('Settings')], {
+    id: 'plugin-fixture-heading', class: 'text-xl font-medium tracking-tight leading-tight text-foreground truncate min-w-0',
+  });
+  const pluginDialogDescription = new Element('p', [new TextNode(marketplaceText)], { class: 'text-muted-foreground leading-relaxed' });
+  const authorName = new Element('dd', [new TextNode('Settings')], { 'data-testid': 'plugin-detail-footer-author' });
+  const developerLabel = new Element('dt', [new TextNode('Developer')]);
+  const pluginLink = new Element('a', [new TextNode('Source')], { href: 'https://example.test/Settings' });
+  const pluginExampleCode = new Element('pre', [new TextNode(marketplaceText)]);
+  const pluginDialog = new Element('div', [pluginDialogTitle, pluginDialogDescription, authorName, developerLabel, pluginLink, pluginExampleCode], {
+    class: 'agy-dialog', role: 'dialog', 'aria-labelledby': 'plugin-fixture-heading',
+  });
+  const skillName = new Element('span', [new TextNode('Settings')], { 'data-testid': 'doc-row-title' });
+  const skillDescriptionText = "Call the Gemini API from the shell with gemini-api. Use for media generation (images, TTS, music, video), file and YouTube analysis, audio/video transcription, Deep Research, and sandboxed agents.";
+  const skillDescription = new Element('span', [new TextNode(skillDescriptionText)], {
+    class: 'text-muted-foreground truncate', title: skillDescriptionText,
+  });
+  const skillRow = new Element('button', [new Element('div', [skillName, skillDescription], {
+    class: 'flex items-baseline gap-2.5 min-w-0',
+  })]);
+  const firebaseAgentId = 'firestore-rules-author';
+  const firebaseAgentLabel = 'Firestore 规则编写助手（firestore-rules-author）';
+  const firebaseAgentRow = new Element('span', [new TextNode(firebaseAgentId)], { 'data-testid': 'doc-row-title' });
+  const firebaseHeading = new Element('h1', [new TextNode('Firebase')], {
+    class: 'text-xl font-medium tracking-tight leading-tight text-foreground truncate min-w-0',
+  });
+  const pluginDetail = new Element('div', [firebaseHeading, skillRow, firebaseAgentRow], { 'data-testid': 'plugin-detail' });
+  const agentOption = new Element('span', [new TextNode(firebaseAgentId)], {
+    'data-testid': 'agent-selector-option', title: firebaseAgentId,
+  });
+  const selectedAgentName = new Element('span', [new TextNode(firebaseAgentId)], {
+    class: 'text-sm truncate max-w-[120px]', 'aria-hidden': 'true',
+  });
+  const selectedAgent = new Element('span', [selectedAgentName], { 'data-testid': 'selected-agent-chip' });
+  const otherAgentOption = new Element('span', [new TextNode('Settings')], {
+    'data-testid': 'agent-selector-option', title: 'Settings',
+  });
+  const quotedAgent = new Element('div', [new Element('span', [new TextNode(firebaseAgentId)], {
+    'data-testid': 'agent-selector-option', title: firebaseAgentId,
+  })], { 'data-testid': 'user-message' });
+  const usageLabel = new Element('div', [], { 'aria-label': 'Skills: 1,996 tokens' });
+  const tokenUploadAction = new Element('button', [new TextNode('Upload all local (13)')]);
+  const skillLocation = new Element('span', [], { 'data-testid': 'skill-location-local', 'aria-label': 'Available Locally' });
+  const quotedPluginBlurb = new Element('p', [new TextNode(marketplaceText)], { 'data-testid': 'user-message' });
   const forkLabel = 'Fork in Current Folder';
   const forkTrigger = new Element('button', [], { 'aria-label': 'Fork Conversation', 'data-tooltip-id': 'fork-:fixture:' });
   const forkOption = new Element('span', [new TextNode(forkLabel)], { 'data-testid': 'fork-target-option' });
@@ -239,6 +311,8 @@ for (const [hostname,expected] of [
     settingsSearch, apiKeysSection, quotedApiKeySubtitle, forkProtectedContent, forkBanner, quotedQuotaNotice,
     openSettings, quotedSeason, quotedEnvironment, credentialInput, ...settingsLabels.map(({ element }) => element),
     credentialRow, credentialScope, confirmationResponse,
+    marketplaceCard, pluginBundle, featuredPlugin, sidebarPlugin, sidebarPluginTooltip, pluginDialog, pluginDetail, skillLocation, quotedPluginBlurb,
+    agentOption, selectedAgent, otherAgentOption, quotedAgent, usageLabel, tokenUploadAction,
     ...quotaNotices.map(({ node }) => new Element('div', [node], { role: 'tooltip' }))]);
   const showContextMenu=()=>{};
   let onMutation;
@@ -326,6 +400,54 @@ for (const [hostname,expected] of [
   assert.equal(forkBanner.getAttribute('title'), translated ? '打开并排视图' : 'Open side-by-side view');
   assert.equal(originalConversationName.textContent, 'Settings');
   assert.equal(originalConversationButton.getAttribute('title'), translated ? '打开 Settings' : 'Open Settings');
+  assert.equal(marketplaceBlurb.textContent, translated ? marketTranslation : marketplaceText);
+  assert.equal(marketplaceBlurb.getAttribute('title'), translated ? marketTranslation : marketplaceText);
+  assert.equal(marketplaceTitle.textContent, 'Settings');
+  assert.equal(marketplaceTitle.childNodes[0].getAttribute('href'), '/customizations/plugins/fixture');
+  assert.equal(bundleDescription.textContent, translated ? marketTranslation : marketplaceText);
+  assert.equal(pluginDialogDescription.textContent, translated ? marketTranslation : marketplaceText);
+  for (const element of [bundleName, featuredPlugin, sidebarPlugin, sidebarPluginTooltip, pluginDialogTitle, authorName, skillName]) {
+    assert.equal(element.textContent, 'Settings');
+  }
+  assert.equal(developerLabel.textContent, translated ? '开发者' : 'Developer');
+  assert.equal(featuredPlugin.getAttribute('aria-label'), translated ? 'Settings，已安装' : 'Settings, Installed');
+  const expectedSkillDescription = translated ? "在 Shell 中通过 gemini-api 调用 Gemini API。适用于生成媒体（图像、TTS、音乐和视频）、分析文件和 YouTube 内容、转写音视频，以及使用 Deep Research 和沙盒智能体。" : skillDescriptionText;
+  assert.equal(skillDescription.textContent, expectedSkillDescription);
+  assert.equal(skillDescription.getAttribute('title'), expectedSkillDescription);
+  for (const name of [agentOption, selectedAgentName, firebaseAgentRow]) {
+    assert.equal(name.textContent, translated ? firebaseAgentLabel : firebaseAgentId);
+  }
+  assert.equal(agentOption.getAttribute('title'), firebaseAgentId);
+  assert.equal(otherAgentOption.textContent, 'Settings');
+  assert.equal(otherAgentOption.getAttribute('title'), 'Settings');
+  assert.equal(quotedAgent.textContent, firebaseAgentId);
+  assert.equal(usageLabel.getAttribute('aria-label'), translated ? '技能：1,996 Token' : 'Skills: 1,996 tokens');
+  assert.equal(tokenUploadAction.textContent, translated ? '上传全部本地项（13）' : 'Upload all local (13)');
+  assert.equal(skillLocation.getAttribute('aria-label'), translated ? '可在本机使用' : 'Available Locally');
+  assert.equal(pluginExampleCode.textContent, marketplaceText);
+  assert.equal(quotedPluginBlurb.textContent, marketplaceText);
+  assert.equal(pluginLink.getAttribute('href'), 'https://example.test/Settings');
+  if (translated) {
+    const agentText = agentOption.childNodes[0];
+    agentText.textContent = firebaseAgentId;
+    onMutation([{ type: 'characterData', target: agentText }]);
+    assert.equal(agentOption.textContent, firebaseAgentLabel);
+    assert.equal(agentOption.getAttribute('title'), firebaseAgentId);
+    const writes = agentText.writes;
+    onMutation([{ type: 'characterData', target: agentText }]);
+    assert.equal(agentText.writes, writes);
+    featuredPlugin.setAttribute('aria-label', 'Settings, Installing');
+    const rerenderedNodes = highlightForSearch();
+    for (const node of rerenderedNodes) node.parentElement = marketplaceBlurb;
+    marketplaceBlurb.childNodes = rerenderedNodes;
+    onMutation([
+      { type: 'attributes', attributeName: 'aria-label', target: featuredPlugin },
+      { type: 'childList', target: marketplaceBlurb, addedNodes: rerenderedNodes },
+    ]);
+    assert.equal(featuredPlugin.getAttribute('aria-label'), 'Settings，正在安装');
+    assert.equal(marketplaceBlurb.textContent, marketTranslation);
+    assert.equal(marketplaceBlurb.childNodes[1].getAttribute('class'), 'font-semibold text-foreground');
+  }
   assert.equal(openSettings.getAttribute('title'), translated ? '打开设置' : 'Open Settings');
   for (const { english, expected, element } of settingsLabels) {
     assert.equal(element.textContent, translated ? expected : english, english);
