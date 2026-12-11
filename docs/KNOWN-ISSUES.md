@@ -70,6 +70,9 @@
 
 ## 验证边界与剩余限制
 
+- v1.2.13 用 Windows x64 和官方 2.39.0 原版，在 PATH 无系统 Node.js/npm 时从完整 ZIP 运行 install.cmd、重复安装和 restore.cmd。两次安装得到 ASAR SHA-256 `181256a771358e30710d0b86e2e3c5bc5d2c18ea11c49e794d695631bb050b64`，还原等于原版，378 项外置资源与两份原生程序哈希一致。应用本机后实查模型菜单、Firebase 技能说明、规则摘要、智能体说明与 Token 用量标签。
+- [Windows 2.39.0 v1.2.13](https://github.com/haha997123/antigravity-chinese-expanded/releases/tag/v1.2.13-ag2.39.0) 已公开。匿名回下载的 ZIP SHA-256 为 `959b0c8fdf7f468fe208503f11a6268ccebb43e1a3869f91de1d8ae4c54756cb`，与公开校验文件及本机构建一致。版本、29 个源码文件及 89 个运行时文件验证通过，包内提交和发行标签均为 `6d5f4f0aff340f1c993f3a680d387522eb4297a7`。其他八个客户端版本的安装包及校验附件均可下载。
+
 - 2026-12-09 的 2.39.0 本地插件补译通过完整回归。对应官方原版隔离验证两次安装结果一致、还原字节一致、380 项原生和外置文件哈希一致。核对包内 128 条市场简介及 Gemini API 命令区 5 条摘要。实机抽查市场简介及 Gemini API 命令区，确认说明显示中文且插件名与五个命令名称保留原文。已应用到本机，补丁 ASAR SHA-256 为 `d9db3dc581554f94ba8c5c706b9d31a48bd87fec5dbc600a7c285f11656b6dc9`。
 
 - v1.2.12 在 Windows x64 从完整离线 ZIP 测试 2.39.0 的安装、重复安装、逐字节还原及旧版拦截。还原 SHA-256 为 `5648860bfb7c4ed5fca02c94a1f5bc3b373efd906c9b91f11eeab5b605610677`，补丁 ASAR 为 `23c1beee8da1a62ccc3566645431147a304bf5ce2dbd6c78b01718ba16b58f34`。两份原生程序和 378 项外置资源保持字节一致。
