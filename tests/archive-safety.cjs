@@ -19,6 +19,8 @@ async function fixture(root, label, version = '2.32.1') {
   for (const name of ['preload', 'main', 'menu', 'tray', 'updater', 'provisionSplash', 'ipcHandlers']) {
     fs.writeFileSync(path.join(source, 'dist', name + '.js'), "'use strict';\nconst fixtureValue = 1;\n");
   }
+  if (version === '2.40.0') fs.writeFileSync(path.join(source, 'dist', 'utils.js'),
+    'function resolveActiveLsBaseUrl() {}\n    const additionalArguments = [];\n');
   fs.writeFileSync(path.join(source, 'native', 'fixture.node'), Buffer.from([0, 1, 2, 255, 42]));
   const app = path.join(resources, 'app.asar');
   await asar.createPackageWithOptions(source, app, { unpack: '**/*.node' });

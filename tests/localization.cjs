@@ -9,6 +9,21 @@ const root=path.resolve(__dirname,'..');
 const dictionary=JSON.parse(fs.readFileSync(path.join(root,'dictionary.json'),'utf8'));
 const {buildInjectScript}=require('../patch.js');
 const injected=buildInjectScript(dictionary);
+{
+  const script = buildInjectScript(dictionary, undefined, true);
+  function starts(overrides = {}, args = ['--ag-zh-hub-port=31234'], frame = true) {
+    const window = {location: {protocol:'http:',hostname:'127.0.0.1',port:'31234',pathname:'/',...overrides}};
+    window.top = frame ? window : {};
+    let observed = false;
+    const document = {readyState:'loading', addEventListener(type) { if(type === 'DOMContentLoaded') observed = true; }};
+    vm.runInNewContext(script,{window,document,MutationObserver:class {observe(){}},process:{argv:args,isMainFrame:frame},console});
+    return observed;
+  }
+  assert.equal(starts(), true);
+  for (const invalid of [{hostname:'localhost'},{hostname:'example.org'},{port:'43210'},{pathname:'/oauth'},{protocol:'agy-mcp-app:'}]) assert.equal(starts(invalid), false);
+  assert.equal(starts({}, []), false);
+  assert.equal(starts({}, undefined, false), false);
+}
 class TextNode {
   constructor(value) { this.nodeType=3; this.value=value; this.writes=0; }
   get textContent() { return this.value; }

@@ -156,6 +156,21 @@ function archiveFiles(asar, archive) {
   visit(asar.getRawHeader(archive).header.files, '');
   return result;
 }
+// Only the desktop Hub receives its own active loopback port. No URLs,
+// credentials, page content or permissions are passed to guest views.
+function withHubLocalePort(source) {
+  const anchor = '    const additionalArguments = [';
+  if (source.split(anchor).length !== 2 || !source.includes('function resolveActiveLsBaseUrl()')) {
+    throw new Error('2.40.0 Hub 窗口参数不匹配，已停止修改。');
+  }
+  return source.replace(anchor, () => [
+    '    const zhHubBase = !isSshWindow && !process.env.DEV_URL && resolveActiveLsBaseUrl();',
+    '    const zhHubPort = zhHubBase && url === zhHubBase + "/" && new URL(zhHubBase).port;',
+    anchor,
+    '        ...(zhHubPort ? ["--ag-zh-hub-port=" + zhHubPort] : []),',
+  ].join('\n'));
+}
+
 function verifyRebuiltArchive(asar, baseline, rebuilt) {
   const before = archiveFiles(asar, baseline), after = archiveFiles(asar, rebuilt);
   if (before.size !== after.size || [...before.keys()].some(name => !after.has(name))) throw new Error('重新打包后的文件列表不一致。');
@@ -166,7 +181,9 @@ function verifyRebuiltArchive(asar, baseline, rebuilt) {
     const oldBytes = asar.extractFile(baseline, name.replaceAll('/', path.sep));
     const newBytes = asar.extractFile(rebuilt, name.replaceAll('/', path.sep));
     if (!oldBytes.equals(newBytes)) {
-      if (name !== REMOTE_DISCONNECTED_MODULE && !EXPECTED_MODULES.some(module => name === 'dist/' + module + '.js')) throw new Error(`非预期的资源变化：${name}`);
+      const hubOnly = name === 'dist/utils.js' && readVersion(asar, baseline) === '2.40.0' &&
+        newBytes.equals(Buffer.from(withHubLocalePort(oldBytes.toString('utf8'))));
+      if (!hubOnly && name !== REMOTE_DISCONNECTED_MODULE && !EXPECTED_MODULES.some(module => name === 'dist/' + module + '.js')) throw new Error(`非预期的资源变化：${name}`);
       new vm.Script(newBytes.toString('utf8'), { filename: name });
     }
   }
@@ -281,7 +298,12 @@ function transformFiles(extractedDir, dictionary) {
   const preloadPath = path.join(extractedDir, 'dist', 'preload.js');
   if (fs.existsSync(preloadPath)) {
     console.log('正在注入 preload.js...');
-    const injectCode = buildInjectScript(dictionary);
+    const isHub240 = fs.existsSync(path.join(extractedDir, 'package.json')) && JSON.parse(fs.readFileSync(path.join(extractedDir, 'package.json'), 'utf8')).version === '2.40.0';
+    if (isHub240) {
+      const utils = path.join(extractedDir, 'dist', 'utils.js');
+      fs.writeFileSync(utils, withHubLocalePort(fs.readFileSync(utils, 'utf8')), 'utf8');
+    }
+    const injectCode = buildInjectScript(dictionary, undefined, isHub240);
     // 先剥离之前注入的汉化代码块，避免重复打补丁时不断堆积
     let preloadContent = fs.readFileSync(preloadPath, 'utf8');
     const injectBlockRe = /\/\/ ==================== ANTIGRAVITY CHINESE LOCALIZATION PATCH ====================[\s\S]*?\/\/ ==================== END OF ANTIGRAVITY CHINESE LOCALIZATION PATCH ====================/g;
@@ -640,11 +662,16 @@ try {
 
 }
 
-function buildInjectScript(dict, documentTranslations = require('./features/plugin-document-translations.json')) {
+function buildInjectScript(dict, documentTranslations = require('./features/plugin-document-translations.json'), isHub240 = false) {
   return `
 // ==================== ANTIGRAVITY CHINESE LOCALIZATION PATCH ====================
 (function() {
-  if (window.location.protocol !== 'https:' || !['127.0.0.1', 'localhost'].includes(window.location.hostname)) return;
+  if (${isHub240}) {
+    const loc = window.location;
+    if (loc.protocol !== 'http:' || loc.hostname !== '127.0.0.1' || !loc.port ||
+        loc.pathname !== '/' || !process.isMainFrame || window.top !== window ||
+        !process.argv.includes('--ag-zh-hub-port=' + loc.port)) return;
+  } else if (window.location.protocol !== 'https:' || !['127.0.0.1', 'localhost'].includes(window.location.hostname)) return;
   const dictionary = ${JSON.stringify(dict, null, 2)};
   const documentTranslations = ${JSON.stringify(documentTranslations)};
 
