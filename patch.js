@@ -358,7 +358,9 @@ function transformFiles(extractedDir, dictionary) {
       if (mainContent.split(titleStartAnchor).length !== 2) throw new Error('自动中文标题启动位置不唯一，已停止。');
       const { startChineseTitleWorker } = require('./features/chinese-title-worker.js');
       const { bootstrapChineseTitles } = require('./features/chinese-title-service.js');
-      const titleBootstrap = '\nfunction _agZhTitleBootstrap(options) {\n' + startChineseTitleWorker.toString() + '\n' + bootstrapChineseTitles.toString() + '\nreturn bootstrapChineseTitles({...options,startWorker:startChineseTitleWorker});\n}\n';
+      // Keep generated Windows resources byte-identical across git archive and CRLF checkouts.
+      const windowsSource = fn => fn.toString().replace(/\r?\n/g, '\r\n');
+      const titleBootstrap = '\nfunction _agZhTitleBootstrap(options) {\n' + windowsSource(startChineseTitleWorker) + '\n' + windowsSource(bootstrapChineseTitles) + '\nreturn bootstrapChineseTitles({...options,startWorker:startChineseTitleWorker});\n}\n';
       const titleCall = '    try { _agZhTitleBootstrap({ app: electron_1.app, getPort: () => (0, languageServer_1.getLsPort)() || handle.port, csrf }); } catch { console.error("[chinese-title] initialization failed"); }\n';
       mainContent = mainContent.replace(titleStartAnchor, () => titleCall + titleStartAnchor) + titleBootstrap;
     }
