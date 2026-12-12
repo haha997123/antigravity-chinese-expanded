@@ -95,6 +95,15 @@ async function main() {
     await revert({ installDir: updated.installDir, clientVersion: '2.32.2' });
     assert.equal(digest(updated.app), updatedOriginal, '2.32.2 must restore its own original archive');
 
+    const current = await fixture(root, 'updated-2.40.0', '2.40.0');
+    const original240 = digest(current.app);
+    await assert.rejects(patch({ installDir: current.installDir, clientVersion: '2.39.0' }), /适配 Antigravity 2.39.0，当前客户端为 2.40.0/);
+    assert.equal(fs.existsSync(current.backup), false);
+    await patch({ installDir: current.installDir, clientVersion: '2.40.0' });
+    assert.equal(digest(current.backup), original240);
+    await revert({ installDir: current.installDir, clientVersion: '2.40.0' });
+    assert.equal(digest(current.app), original240);
+
     const unsupported = await fixture(root, 'unsupported', '2.99.0');
     const unknownHash = digest(unsupported.app);
     await assert.rejects(patch({ installDir: unsupported.installDir, noKill: true }), /不支持 Antigravity 2.99.0/);

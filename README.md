@@ -17,6 +17,7 @@
 
 | Windows Antigravity 版本 | 最新适配包 |
 | --- | --- |
+| 2.40.0 | [v1.2.15](https://github.com/haha997123/antigravity-chinese-expanded/releases/tag/v1.2.15-ag2.40.0) |
 | 2.39.0 | [v1.2.14](https://github.com/haha997123/antigravity-chinese-expanded/releases/tag/v1.2.14-ag2.39.0) |
 | 2.38.0 | [v1.2.8](https://github.com/haha997123/antigravity-chinese-expanded/releases/tag/v1.2.8-ag2.38.0) |
 | 2.36.0 | [v1.2.7](https://github.com/haha997123/antigravity-chinese-expanded/releases/tag/v1.2.7-ag2.36.0) |

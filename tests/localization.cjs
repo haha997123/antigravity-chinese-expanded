@@ -61,6 +61,22 @@ for (const [hostname,expected] of [
 ]) {
   const label=new TextNode('Search Hosts…');
   const missing=new TextNode('Search Hosts');
+  const audioToggle = new Element('div', [], {
+    role: 'button', 'data-testid': 'side-panel-tab-audio-toggle', 'aria-pressed': 'false',
+    title: 'Mute tab', 'aria-label': 'Mute Settings / 项目 7'
+  });
+  const unrelatedAudio = new Element('button', [], { 'aria-label': 'Mute Settings / 项目 7' });
+  const scrollTop = new Element('button', [], { class: 'agy-scroll-bottom', 'aria-label': 'Scroll to Top' });
+  const unreadScroll = new Element('button', [], { 'aria-label': 'Scroll to Bottom (47 unread)', 'data-unread-count': '47' });
+  const scrollTip = new TextNode('Scroll to Top');
+  const quotes240 = [new TextNode('Mute Tab'), new TextNode('Scroll to Top'), new TextNode('Scroll to Bottom (47 unread)')];
+  const tabInput = new Element('input', []); tabInput.value = 'Unmute Tab';
+  const controls240 = new Element('div', [
+    audioToggle, unrelatedAudio, scrollTop, unreadScroll,
+    new Element('span', [scrollTip], { role: 'tooltip' }), tabInput,
+    new Element('div', [quotes240[0]], { 'data-testid': 'user-message' }),
+    new Element('code', [quotes240[1]]), new Element('pre', [quotes240[2]])
+  ]);
   const settingsName = new TextNode('Orchestrator Settings');
   const browserDescription = new TextNode('Clear history, cookies and site data from the built-in browser, or manage cookies for each site.');
   const shortcutName = new TextNode('Select Sidebar Item 9');
@@ -293,7 +309,7 @@ for (const [hostname,expected] of [
     ['You still have at least 12.5% quota remaining. Unused quota won\'t carry over.', '你还有至少 12.5% 的配额。未用完的配额不会结转。'],
   ].map(([english, expected]) => ({ english, expected, node: new TextNode(english) }));
   const quotedQuotaNotice = new Element('div', [new TextNode(quotaNotices[2].english)], { 'data-testid': 'user-message' });
-  const body = new Element('div', [label,missing,settingsName,browserDescription,shortcutName,sidebarButton,browserSearch,
+  const body = new Element('div', [label,missing,controls240,settingsName,browserDescription,shortcutName,sidebarButton,browserSearch,
     effortHeader, effortOption, new Element('div', [effortTooltip], { role: 'tooltip' }),
     new Element('div', [offloadTooltip], { role: 'tooltip' }),
     new Element('div', [modelName, new Element('span', [leavingBadge], { 'data-tooltip-id': 'model-leaving' })], { 'data-testid': 'model-selector-item' }),
@@ -330,6 +346,34 @@ for (const [hostname,expected] of [
   assert.equal(label.textContent,expected);
   assert.equal(missing.textContent,'Search Hosts');
   const translated = hostname === '127.0.0.1';
+  assert.equal(audioToggle.getAttribute('title'), translated ? '将标签页静音' : 'Mute tab');
+  assert.equal(audioToggle.getAttribute('aria-label'), translated ? '将标签页静音：Settings / 项目 7' : 'Mute Settings / 项目 7');
+  assert.equal(audioToggle.getAttribute('aria-pressed'), 'false');
+  assert.equal(unrelatedAudio.getAttribute('aria-label'), 'Mute Settings / 项目 7');
+  assert.equal(scrollTop.getAttribute('aria-label'), translated ? '滚动到顶部' : 'Scroll to Top');
+  assert.equal(scrollTip.textContent, translated ? '滚动到顶部' : 'Scroll to Top');
+  assert.equal(unreadScroll.getAttribute('aria-label'), translated ? '滚动到底部（47 条未读）' : 'Scroll to Bottom (47 unread)');
+  assert.equal(unreadScroll.getAttribute('data-unread-count'), '47');
+  assert.deepEqual(quotes240.map(n => n.textContent), ['Mute Tab','Scroll to Top','Scroll to Bottom (47 unread)']);
+  assert.equal(tabInput.value, 'Unmute Tab');
+  if (translated) {
+    audioToggle.setAttribute('title', 'Unmute tab');
+    audioToggle.setAttribute('aria-label', 'Unmute Open Settings');
+    audioToggle.setAttribute('aria-pressed', 'true');
+    unreadScroll.setAttribute('aria-label', 'Scroll to Bottom (3 unread)');
+    onMutation([{type:'attributes',target:audioToggle},{type:'attributes',target:unreadScroll}]);
+    assert.equal(audioToggle.getAttribute('title'), '取消标签页静音');
+    assert.equal(audioToggle.getAttribute('aria-label'), '取消标签页静音：Open Settings');
+    assert.equal(audioToggle.getAttribute('aria-pressed'), 'true');
+    assert.equal(unreadScroll.getAttribute('aria-label'), '滚动到底部（3 条未读）');
+    const entries = scope._agTranslateContextMenuItems([
+      {id:'toggle-mute-tab',label:'Mute Tab'}, {id:'toggle-mute-tab',label:'Unmute Tab'},
+      {id:'move-to-group',items:[{id:'group-user',label:'Mute Tab'}]}
+    ]);
+    assert.equal(entries[0].label, '将标签页静音');
+    assert.equal(entries[1].label, '取消标签页静音');
+    assert.equal(entries[2].items[0].label, 'Mute Tab');
+  }
   assert.equal(settingsName.textContent, translated ? '编排器设置' : 'Orchestrator Settings');
   assert.equal(browserDescription.textContent, translated ? '清除内置浏览器的历史记录、Cookie 和网站数据，或逐站管理 Cookie。' : 'Clear history, cookies and site data from the built-in browser, or manage cookies for each site.');
   assert.equal(shortcutName.textContent, translated ? '选择侧栏第 9 项' : 'Select Sidebar Item 9');

@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 
 const SUPPORTED_VERSION = '2.32.1';
-const SUPPORTED_VERSIONS = ['2.32.1', '2.32.2', '2.33.0', '2.34.0', '2.35.1', '2.35.2', '2.36.0', '2.38.0', '2.39.0'];
+const SUPPORTED_VERSIONS = ['2.32.1', '2.32.2', '2.33.0', '2.34.0', '2.35.1', '2.35.2', '2.36.0', '2.38.0', '2.39.0', '2.40.0'];
 const PATCH_MARKER = 'ANTIGRAVITY CHINESE LOCALIZATION PATCH';
 const UI_PATCH_MARKER = '// ANTIGRAVITY CHINESE UI-ONLY PATCH';
 const EXPECTED_MODULES = ['preload', 'main', 'menu', 'tray', 'updater', 'provisionSplash', 'ipcHandlers'];
@@ -1534,6 +1534,8 @@ function buildInjectScript(dict, documentTranslations = require('./features/plug
     if (!text) return null;
     const normalizedText = text.replace(/\\s+/g, ' ').trim();
     if (!normalizedText) return null;
+    const scrollUnread = normalizedText.match(/^Scroll to Bottom \\(([0-9]+) unread\\)$/);
+    if (scrollUnread) return '滚动到底部（' + scrollUnread[1] + ' 条未读）';
     const membershipText = translateMembershipText(normalizedText);
     if (membershipText !== null) return membershipText;
     
@@ -2056,13 +2058,20 @@ function buildInjectScript(dict, documentTranslations = require('./features/plug
       if (node.hasAttribute('aria-label')) {
         const ariaLabel = node.getAttribute('aria-label');
         const testId = node.getAttribute('data-testid');
+        // Only the built-in browser's audio button has a tab title after the verb.
+        // Keep that suffix verbatim, even if it looks like another UI label.
+        const audioAction = testId === 'side-panel-tab-audio-toggle' && !isInExcludedZone(node)
+          ? ariaLabel.match(/^(Mute|Unmute) (.+)$/)
+          : null;
         const credentialAction = testId?.startsWith('credential-rotate-') || testId?.startsWith('credential-delete-')
           ? ariaLabel.match(/^(Configure|Replace|Delete) (.+)$/)
           : null;
         const credentialActions = { Configure: '配置', Replace: '替换', Delete: '删除' };
-        const translated = credentialAction
-          ? credentialActions[credentialAction[1]] + ' ' + credentialAction[2]
-          : translateThemeColorAttribute(node, ariaLabel) ?? translateText(ariaLabel);
+        const translated = audioAction
+          ? (audioAction[1] === 'Mute' ? '将标签页静音：' : '取消标签页静音：') + audioAction[2]
+          : credentialAction
+            ? credentialActions[credentialAction[1]] + ' ' + credentialAction[2]
+            : translateThemeColorAttribute(node, ariaLabel) ?? translateText(ariaLabel);
         if (translated !== null && translated !== ariaLabel) {
           node.setAttribute('aria-label', translated);
         }
