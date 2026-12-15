@@ -19,7 +19,7 @@ async function fixture(root, label, version = '2.32.1') {
   for (const name of ['preload', 'main', 'menu', 'tray', 'updater', 'provisionSplash', 'ipcHandlers']) {
     fs.writeFileSync(path.join(source, 'dist', name + '.js'), "'use strict';\nconst fixtureValue = 1;\n");
   }
-  if (version === '2.40.0') fs.writeFileSync(path.join(source, 'dist', 'utils.js'),
+  if (version === '2.40.0' || version === '2.41.0') fs.writeFileSync(path.join(source, 'dist', 'utils.js'),
     'function resolveActiveLsBaseUrl() {}\n    const additionalArguments = [];\n');
   fs.writeFileSync(path.join(source, 'native', 'fixture.node'), Buffer.from([0, 1, 2, 255, 42]));
   const app = path.join(resources, 'app.asar');
@@ -105,6 +105,17 @@ async function main() {
     assert.equal(digest(current.backup), original240);
     await revert({ installDir: current.installDir, clientVersion: '2.40.0' });
     assert.equal(digest(current.app), original240);
+
+    const candidate = await fixture(root, 'updated-2.41.0', '2.41.0');
+    const original241 = digest(candidate.app);
+    await assert.rejects(patch({ installDir: candidate.installDir, clientVersion: '2.40.0' }), /适配 Antigravity 2.40.0，当前客户端为 2.41.0/);
+    assert.equal(fs.existsSync(candidate.backup), false);
+    const first241 = await patch({ installDir: candidate.installDir, clientVersion: '2.41.0' });
+    asar.uncache(candidate.app);
+    assert.match(asar.extractFile(candidate.app, 'dist/utils.js').toString(), /--ag-zh-hub-port=/);
+    assert.equal((await patch({ installDir: candidate.installDir, clientVersion: '2.41.0' })).sha256, first241.sha256);
+    await revert({ installDir: candidate.installDir, clientVersion: '2.41.0' });
+    assert.equal(digest(candidate.app), original241);
 
     const unsupported = await fixture(root, 'unsupported', '2.99.0');
     const unknownHash = digest(unsupported.app);

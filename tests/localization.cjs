@@ -92,6 +92,20 @@ for (const [hostname,expected] of [
     new Element('div', [quotes240[0]], { 'data-testid': 'user-message' }),
     new Element('code', [quotes240[1]]), new Element('pre', [quotes240[2]])
   ]);
+  const quotaRefresh = new Element('button', [], {'data-testid': 'settings-account-refresh-button', 'aria-label':'Refresh plan and quota', 'aria-busy':'true'});
+  const modelRefresh = new Element('button', [], {'data-testid': 'model-selector-header-refresh', 'aria-label':'Refresh models'});
+  const browserLauncher = new TextNode('New Browser');
+  const marketplaceLabel = new TextNode('Add a plugin');
+  const quotaQuote = new TextNode('Refresh plan and quota');
+  const protectedPluginName = new TextNode('Add a plugin');
+  controls240.childNodes.push(
+    quotaRefresh, modelRefresh,
+    new Element('button', [browserLauncher]),
+    new Element('button', [marketplaceLabel]),
+    new Element('div', [quotaQuote], {'data-testid':'user-message'}),
+    new Element('span', [protectedPluginName], {'data-testid':'plugin-view-title-bar-title'})
+  );
+  for (const child of controls240.childNodes) child.parentElement=controls240;
   const settingsName = new TextNode('Orchestrator Settings');
   const browserDescription = new TextNode('Clear history, cookies and site data from the built-in browser, or manage cookies for each site.');
   const shortcutName = new TextNode('Select Sidebar Item 9');
@@ -370,6 +384,13 @@ for (const [hostname,expected] of [
   assert.equal(unreadScroll.getAttribute('aria-label'), translated ? '滚动到底部（47 条未读）' : 'Scroll to Bottom (47 unread)');
   assert.equal(unreadScroll.getAttribute('data-unread-count'), '47');
   assert.deepEqual(quotes240.map(n => n.textContent), ['Mute Tab','Scroll to Top','Scroll to Bottom (47 unread)']);
+  assert.equal(quotaRefresh.getAttribute('aria-label'), translated ? '刷新方案和配额' : 'Refresh plan and quota');
+  assert.equal(quotaRefresh.getAttribute('aria-busy'), 'true');
+  assert.equal(modelRefresh.getAttribute('aria-label'), translated ? '刷新模型' : 'Refresh models');
+  assert.equal(browserLauncher.textContent, translated ? '新建浏览器' : 'New Browser');
+  assert.equal(marketplaceLabel.textContent, translated ? '添加插件' : 'Add a plugin');
+  assert.equal(quotaQuote.textContent, 'Refresh plan and quota');
+  assert.equal(protectedPluginName.textContent, 'Add a plugin');
   assert.equal(tabInput.value, 'Unmute Tab');
   if (translated) {
     audioToggle.setAttribute('title', 'Unmute tab');
