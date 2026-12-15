@@ -70,9 +70,11 @@ class Element {
   getAttribute(name) { return this.attributes[name] ?? null; }
   setAttribute(name,value) { this.attributes[name]=value; }
 }
-for (const [hostname,expected] of [
-  ['127.0.0.1','搜索主机…'],
-  ['example.com','Search Hosts…'],
+for (const [protocol,hostname,port,validHub,expected] of [
+  ['https:','127.0.0.1','',true,'搜索主机…'],
+  ['https:','example.com','',false,'Search Hosts…'],
+  ['http:','127.0.0.1','31234',true,'搜索主机…'],
+  ['http:','127.0.0.1','44444',false,'Search Hosts…'],
 ]) {
   const label=new TextNode('Search Hosts…');
   const missing=new TextNode('Search Hosts');
@@ -105,6 +107,36 @@ for (const [hostname,expected] of [
     new Element('div', [quotaQuote], {'data-testid':'user-message'}),
     new Element('span', [protectedPluginName], {'data-testid':'plugin-view-title-bar-title'})
   );
+  for (const child of controls240.childNodes) child.parentElement=controls240;
+  // The usage renderer uses the real section ID, a separate label and description
+  // span, and a separate percentage next to the ring.
+  const usageLabels = ['Claude and GPT models', 'Weekly Limit Remaining', 'Five Hour Limit Remaining'].map(s => new TextNode(s));
+  const planName241 = new TextNode('Your plan: Google AI Pro');
+  const percent241 = new TextNode('0%');
+  const modelName241 = new TextNode('Claude Sonnet 6.1 / GPT-6 Astra');
+  const examples241 = [
+    ['You have hit your weekly limit, it refreshes in 4 days. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier.', '你已达到每周限额，配额将在 4 天后刷新。如果你订阅了支持 AI 积分的付费方案，可以暂时使用 AI 积分，或升级到更高档的方案。'],
+    ['You have hit your weekly limit, the 5-hour limit does not currently apply. Your weekly limit will fully refresh in 4 days.', '你已达到每周限额，当前不适用 5 小时限额。每周配额将在 4 天后全部恢复。'],
+    ['You have hit your weekly limit, it refreshes in 1 day, 2 hours and 7 minutes.', '你已达到每周限额，配额将在 1 天，2 小时，7 分钟后刷新。'],
+    ['You have hit your weekly limit, the 12-hour limit does not currently apply. Your weekly limit will fully refresh in 1.5 hours.', '你已达到每周限额，当前不适用 12 小时限额。每周配额将在 1.5 小时后全部恢复。'],
+    ['You have hit your weekly limit, it refreshes in less than 1 minute.', '你已达到每周限额，配额将在不到 1 分钟后刷新。'],
+    ['You have hit your weekly limit, it refreshes in about 4 days per section.', null],
+  ].map(([source, expected]) => ({source, expected, node:new TextNode(source)}));
+  const userUsageQuote = new TextNode(examples241[0].source);
+  const outOfUsage = new TextNode(examples241[1].source);
+  const modelsQuota = new Element('div', [
+    new Element('h3', [new Element('div', [new Element('span', [usageLabels[0]])])]),
+    ...examples241.map(({node}, index) => new Element('div', [
+      new Element('div', [
+        new Element('div', [new Element('span', [new Element('span', index < 2 ? [usageLabels[index + 1]] : [])])]),
+        new Element('span', [node], {class:'text-sm text-muted-foreground whitespace-pre-wrap'})
+      ]),
+      new Element('div', index ? [] : [new Element('span', [percent241])])
+    ])),
+    new Element('span', [modelName241]),
+    new Element('div', [userUsageQuote], {'data-testid':'user-message'})
+  ], {id:'models-quota','data-testid':'models-quota-section'});
+  controls240.childNodes.push(modelsQuota, new Element('div', [new Element('div', [planName241])], {id:'models-plan'}), new Element('p',[outOfUsage]));
   for (const child of controls240.childNodes) child.parentElement=controls240;
   const settingsName = new TextNode('Orchestrator Settings');
   const browserDescription = new TextNode('Clear history, cookies and site data from the built-in browser, or manage cookies for each site.');
@@ -360,8 +392,11 @@ for (const [hostname,expected] of [
     ...quotaNotices.map(({ node }) => new Element('div', [node], { role: 'tooltip' }))]);
   const showContextMenu=()=>{};
   let onMutation;
+  const hubWindow={location:{protocol,hostname,port,pathname:'/'},electronNative:{showContextMenu}};
+  hubWindow.top=hubWindow;
   const scope={
-    window:{location:{protocol:'https:',hostname,pathname:'/'},electronNative:{showContextMenu}},
+    window:hubWindow,
+    process:{argv:['--ag-zh-hub-port=31234'],isMainFrame:true},
     document:{body,readyState:'complete',querySelector:()=>null,querySelectorAll:(selector)=>body.querySelectorAll(selector)},
     Node:{TEXT_NODE:3,ELEMENT_NODE:1},
     MutationObserver:class {
@@ -371,10 +406,13 @@ for (const [hostname,expected] of [
     },
     console,
   };
-  vm.runInNewContext(injected,scope);
+  const scopedHubScript = process.env.AG_TEST_HUB_INJECTION
+    ? fs.readFileSync(process.env.AG_TEST_HUB_INJECTION, 'utf8')
+    : buildInjectScript(dictionary, undefined, true);
+  vm.runInNewContext(protocol === 'http:' ? scopedHubScript : injected,scope);
   assert.equal(label.textContent,expected);
   assert.equal(missing.textContent,'Search Hosts');
-  const translated = hostname === '127.0.0.1';
+  const translated = validHub;
   assert.equal(audioToggle.getAttribute('title'), translated ? '将标签页静音' : 'Mute tab');
   assert.equal(audioToggle.getAttribute('aria-label'), translated ? '将标签页静音：Settings / 项目 7' : 'Mute Settings / 项目 7');
   assert.equal(audioToggle.getAttribute('aria-pressed'), 'false');
@@ -391,6 +429,33 @@ for (const [hostname,expected] of [
   assert.equal(marketplaceLabel.textContent, translated ? '添加插件' : 'Add a plugin');
   assert.equal(quotaQuote.textContent, 'Refresh plan and quota');
   assert.equal(protectedPluginName.textContent, 'Add a plugin');
+  assert.deepEqual(usageLabels.map(node => node.textContent), translated
+    ? ['Claude 和 GPT 模型', '每周剩余配额', '5 小时剩余配额']
+    : ['Claude and GPT models', 'Weekly Limit Remaining', 'Five Hour Limit Remaining']);
+  for (const {source,expected,node} of examples241) assert.equal(node.textContent, translated && expected ? expected : source);
+  assert.equal(planName241.textContent, translated ? '你的方案：Google AI Pro' : 'Your plan: Google AI Pro');
+  assert.equal(modelName241.textContent, 'Claude Sonnet 6.1 / GPT-6 Astra');
+  assert.equal(percent241.textContent, '0%');
+  assert.equal(userUsageQuote.textContent, examples241[0].source);
+  assert.equal(outOfUsage.textContent, examples241[1].source);
+  if (translated) {
+    const lateHeading = new TextNode('Claude and GPT models');
+    const lateRowLabel = new TextNode('Weekly Limit Remaining');
+    const lateRowCopy = new TextNode(examples241[2].source);
+    const lateCard = new Element('div',[new Element('h3',[new Element('span',[lateHeading])]),new Element('span',[lateRowLabel]),new Element('span',[lateRowCopy])]);
+    lateCard.parentElement=modelsQuota;
+    modelsQuota.childNodes.push(lateCard);
+    onMutation([{type:'childList',target:modelsQuota,addedNodes:[lateCard]}]);
+    assert.equal(lateHeading.textContent,'Claude 和 GPT 模型');
+    assert.equal(lateRowLabel.textContent,'每周剩余配额');
+    assert.equal(lateRowCopy.textContent,examples241[2].expected);
+    lateRowCopy.textContent=examples241[3].source;
+    onMutation([{type:'characterData',target:lateRowCopy}]);
+    assert.equal(lateRowCopy.textContent,examples241[3].expected);
+    const writes=lateRowCopy.writes;
+    onMutation([{type:'characterData',target:lateRowCopy}]);
+    assert.equal(lateRowCopy.writes,writes,'observer must not rewrite its own localized text');
+  }
   assert.equal(tabInput.value, 'Unmute Tab');
   if (translated) {
     audioToggle.setAttribute('title', 'Unmute tab');

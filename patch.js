@@ -2036,6 +2036,43 @@ function buildInjectScript(dict, documentTranslations = require('./features/plug
     }).catch(() => {});
   }
 
+  // The Settings quota cards display live server descriptions as plain text,
+  // separate from the percentage and ring. Never change the backing summary.
+  function translateModelsUsageText(node) {
+    const parent = node.parentElement;
+    if (!parent) return null;
+    const raw = node.textContent.trim();
+    if (parent.closest?.('[id="models-plan"]')) {
+      const plan = raw.match(/^Your plan:\\s*(.+)$/i);
+      if (plan) return '你的方案：' + plan[1];
+    }
+    if (!raw.startsWith('You have hit your weekly limit') || !hasAncestorTestId(parent, 'models-quota-section')) return null;
+    const text = raw.replace(/\\s+/g, ' ');
+    const matched = text.match(/^You have hit your weekly limit, it refreshes in (.+?)\\.( If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier\\.)?$/i);
+    const blocked = text.match(/^You have hit your weekly limit, the (\\d+(?:\\.\\d+)?)-hour limit does not currently apply\\. Your weekly limit will fully refresh in (.+?)\\.$/i);
+    if (!matched && !blocked) return null;
+    const duration = (matched ? matched[1] : blocked[2]).trim();
+    let localeDuration;
+    if (/^less than 1 minute$/i.test(duration)) {
+      localeDuration = '不到 1 分钟';
+    } else {
+      const unit = {week:'周', day:'天', hour:'小时', minute:'分钟', second:'秒'};
+      const part = /(\\d+(?:\\.\\d+)?) (week|day|hour|minute|second)s?\\b/gi;
+      const parts = Array.from(duration.matchAll(part));
+      // Require the complete input to be a countdown, with only demonstrated
+      // punctuation/spacing between units. Leave unknown server copy intact.
+      if (!parts.length || parts[0].index !== 0 || parts.at(-1).index + parts.at(-1)[0].length !== duration.length) return null;
+      if (parts.slice(1).some((item, index) => {
+        const previous = parts[index];
+        return !/^(?:, ?(?:and )?| and | )$/i.test(duration.slice(previous.index + previous[0].length, item.index));
+      })) return null;
+      localeDuration = parts.map((item) => item[1] + ' ' + unit[item[2].toLowerCase()]).join('，');
+    }
+    const time = localeDuration.startsWith('不到') ? localeDuration : ' ' + localeDuration;
+    if (blocked) return '你已达到每周限额，当前不适用 ' + blocked[1] + ' 小时限额。每周配额将在' + time + '后全部恢复。';
+    return '你已达到每周限额，配额将在' + time + '后刷新。' + (matched[2] ? '如果你订阅了支持 AI 积分的付费方案，可以暂时使用 AI 积分，或升级到更高档的方案。' : '');
+  }
+
   function translateNode(node) {
     if (node.nodeType === Node.TEXT_NODE) {
       if (isInExcludedZone(node)) return;
@@ -2058,7 +2095,7 @@ function buildInjectScript(dict, documentTranslations = require('./features/plug
         node.textContent = '智能体：' + node.textContent.slice('Agent: '.length);
         return;
       }
-      const translated = translateAppearanceText(node) ?? translateText(node.textContent);
+      const translated = translateModelsUsageText(node) ?? translateAppearanceText(node) ?? translateText(node.textContent);
       if (translated !== null && translated !== node.textContent) {
         node.textContent = translated;
       }
