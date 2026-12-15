@@ -19,7 +19,7 @@ async function fixture(root, label, version = '2.32.1') {
   for (const name of ['preload', 'main', 'menu', 'tray', 'updater', 'provisionSplash', 'ipcHandlers']) {
     fs.writeFileSync(path.join(source, 'dist', name + '.js'), "'use strict';\nconst fixtureValue = 1;\n");
   }
-  if (version === '2.40.0' || version === '2.41.0') fs.writeFileSync(path.join(source, 'dist', 'utils.js'),
+  if (['2.40.0', '2.41.0', '2.41.1'].includes(version)) fs.writeFileSync(path.join(source, 'dist', 'utils.js'),
     'function resolveActiveLsBaseUrl() {}\n    const additionalArguments = [];\n');
   fs.writeFileSync(path.join(source, 'native', 'fixture.node'), Buffer.from([0, 1, 2, 255, 42]));
   const app = path.join(resources, 'app.asar');
@@ -116,6 +116,18 @@ async function main() {
     assert.equal((await patch({ installDir: candidate.installDir, clientVersion: '2.41.0' })).sha256, first241.sha256);
     await revert({ installDir: candidate.installDir, clientVersion: '2.41.0' });
     assert.equal(digest(candidate.app), original241);
+
+    const hotfix = await fixture(root, 'official-hotfix-2.41.1', '2.41.1');
+    const original2411 = digest(hotfix.app);
+    await assert.rejects(patch({ installDir: hotfix.installDir, clientVersion: '2.41.0' }), /适配 Antigravity 2.41.0，当前客户端为 2.41.1/);
+    assert.equal(fs.existsSync(hotfix.backup), false);
+    const first2411 = await patch({ installDir: hotfix.installDir, clientVersion: '2.41.1' });
+    asar.uncache(hotfix.app);
+    assert.match(asar.extractFile(hotfix.app, 'dist/utils.js').toString(), /--ag-zh-hub-port=/);
+    assert.equal((await patch({ installDir: hotfix.installDir, clientVersion: '2.41.1' })).sha256, first2411.sha256);
+    await assert.rejects(revert({ installDir: hotfix.installDir, clientVersion: '2.41.0' }), /适配 Antigravity 2.41.0，当前客户端为 2.41.1/);
+    await revert({ installDir: hotfix.installDir, clientVersion: '2.41.1' });
+    assert.equal(digest(hotfix.app), original2411);
 
     const unsupported = await fixture(root, 'unsupported', '2.99.0');
     const unknownHash = digest(unsupported.app);
