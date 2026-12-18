@@ -1,6 +1,8 @@
 # Antigravity 中文界面补丁 · 扩展版
 
-这是 Windows 版 Google Antigravity 的非官方界面汉化补丁。按客户端版本下载安装包，手动应用后，照常从原有的快捷方式打开 Antigravity。
+**项目已停止更新。** Windows 版 Antigravity 2.41.3 已内置简体中文词典。请参阅[最后一期的四步说明](https://github.com/haha997123/antigravity-chinese-expanded/releases/tag/v1.2.17)启用中文，无需安装旧补丁。其他版本请先核实内置资源。
+
+以下为旧版 Windows 客户端保留非官方汉化补丁。仅使用与客户端版本匹配的安装包。
 
 ## 下载与安装
 
