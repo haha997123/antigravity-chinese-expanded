@@ -8,7 +8,11 @@ const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 
 const SUPPORTED_VERSION = '2.32.1';
-const SUPPORTED_VERSIONS = ['2.32.1', '2.32.2', '2.33.0', '2.34.0', '2.35.1', '2.35.2', '2.36.0', '2.38.0', '2.39.0', '2.40.0'];
+const SUPPORTED_VERSIONS = ['2.32.1', '2.32.2', '2.33.0', '2.34.0', '2.35.1', '2.35.2', '2.36.0', '2.38.0', '2.39.0', '2.40.0', '2.42.0'];
+const HUB_242 = '2.42.0';
+// Exact original Google Windows x64 artifacts. Do not apply on a different distribution/build.
+const HUB_242_WIN_X64 = 'f9287a7e2f7e3b2f9466feaa93882bbd371579762472a4dce72ba90e037035db';
+const HUB_242_ORIGINAL_ASAR = 'bbf8e02cfd449ce29ea0f3276dfc536150321ea5c385bf1d95a436a464961d05';
 const PATCH_MARKER = 'ANTIGRAVITY CHINESE LOCALIZATION PATCH';
 const UI_PATCH_MARKER = '// ANTIGRAVITY CHINESE UI-ONLY PATCH';
 const EXPECTED_MODULES = ['preload', 'main', 'menu', 'tray', 'updater', 'provisionSplash', 'ipcHandlers'];
@@ -173,6 +177,7 @@ function withHubLocalePort(source) {
 
 function verifyRebuiltArchive(asar, baseline, rebuilt) {
   const before = archiveFiles(asar, baseline), after = archiveFiles(asar, rebuilt);
+  const version = readVersion(asar, baseline);
   if (before.size !== after.size || [...before.keys()].some(name => !after.has(name))) throw new Error('重新打包后的文件列表不一致。');
   for (const [name, entry] of before) {
     const next = after.get(name);
@@ -181,8 +186,9 @@ function verifyRebuiltArchive(asar, baseline, rebuilt) {
     const oldBytes = asar.extractFile(baseline, name.replaceAll('/', path.sep));
     const newBytes = asar.extractFile(rebuilt, name.replaceAll('/', path.sep));
     if (!oldBytes.equals(newBytes)) {
-      const hubOnly = name === 'dist/utils.js' && readVersion(asar, baseline) === '2.40.0' &&
+      const hubOnly = name === 'dist/utils.js' && ['2.40.0', HUB_242].includes(version) &&
         newBytes.equals(Buffer.from(withHubLocalePort(oldBytes.toString('utf8'))));
+      if (version === HUB_242 && !hubOnly && name !== 'dist/preload.js') throw new Error('2.42.0 仅允许修改本机主界面的语言资源。');
       if (!hubOnly && name !== REMOTE_DISCONNECTED_MODULE && !EXPECTED_MODULES.some(module => name === 'dist/' + module + '.js')) throw new Error(`非预期的资源变化：${name}`);
       new vm.Script(newBytes.toString('utf8'), { filename: name });
     }
@@ -238,6 +244,11 @@ async function patch(options = {}) {
   requireReleaseTarget(version, options.clientVersion);
   const dictionary = readDictionary(options.dictionary);
   const originalAppHash = sha256(paths.app);
+  if (version === HUB_242) {
+    if (!fs.existsSync(paths.executable) || sha256(paths.executable) !== HUB_242_WIN_X64) throw new Error('仅支持已核对的 Windows x64 2.42.0 原版程序；未修改文件。');
+    const originalHash = containsMarker(paths.app) ? sha256(validateBackup(asar, paths, version, true)) : originalAppHash;
+    if (originalHash !== HUB_242_ORIGINAL_ASAR) throw new Error('2.42.0 原始归档不匹配；未修改文件。');
+  }
   const changedAppMessage = '客户端文件在汉化期间发生变化，请确认版本后重试。';
   if (options.expectedAppSha256 && options.expectedAppSha256 !== originalAppHash) throw new Error(changedAppMessage);
   const baseline = prepareBaseline(asar, paths, version);
@@ -291,6 +302,18 @@ async function revert(options = {}) {
 }
 
 function transformFiles(extractedDir, dictionary) {
+  const packagePath = path.join(extractedDir, 'package.json');
+  const version = fs.existsSync(packagePath) ? JSON.parse(fs.readFileSync(packagePath, 'utf8')).version : undefined;
+  if (version === HUB_242) {
+    // Keep all original preload code and IPC handlers. Add presentation only.
+    const utilsPath = path.join(extractedDir, 'dist', 'utils.js');
+    const preloadPath = path.join(extractedDir, 'dist', 'preload.js');
+    const utilsSource = fs.readFileSync(utilsPath, 'utf8');
+    const preloadSource = fs.readFileSync(preloadPath, 'utf8');
+    fs.writeFileSync(utilsPath, withHubLocalePort(utilsSource), 'utf8');
+    fs.writeFileSync(preloadPath, preloadSource + '\n' + UI_PATCH_MARKER + '\n' + buildInjectScript(dictionary, undefined, true), 'utf8');
+    return;
+  }
   // 8. 注入汉化代码
   console.log('正在注入汉化补丁...');
 
